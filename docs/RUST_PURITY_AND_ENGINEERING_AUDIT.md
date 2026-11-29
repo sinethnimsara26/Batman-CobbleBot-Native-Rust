@@ -1543,3 +1543,8 @@ PURE-RUST COMPLIANCE: PASS WITH DOCUMENTED PLATFORM/BUILD QUALIFICATIONS (unchan
 ## AUD-20261129-065 — Test-only PT02 held-input instrumentation (static review)
 
 The actual added function uses existing Game, CollisionMask, SpriteSet, test-only thread-local capture and ordinary Rust values; no new production code, unsafe, FFI, crate, build dependency or asset changes. Existing targeted workflow invokes the same test; full Cargo count expected unchanged. Control isolates pickups and other enemies; the virtual unimpeded biker is not an independent Flash oracle. Test checks bounds and logs crossing without asserting source geometry. Runtime purity unaffected by test-only change; engineering verification PENDING Windows build and execution; exact original fidelity UNVERIFIED. No local Cargo run or fresh Flash execution. See RE-20261129-066 and current handoff.
+
+
+### AUD-20261129-065 — 2026-11-29 verification addendum
+
+No implementation changes in this verification batch — Rust code audit not applicable. Previous test-only code at ee1eb56c3406a80062cb0bf78ce0dd0a5b6aaa16 compiled and passed all175 Windows Cargo tests and targeted diagnostic in run46244021381/job141286983641; all1124 old diagnostic rows identical, all320 new rows and40 summaries present. Prior runtime purity unchanged, engineering verification PASS for the bounded diagnostic. Caveat: every damage/score event occurred at tick0, so delayed/jump avoidance is untested. No production geometry changes authorized by raster disagreement alone. Original shape fidelity UNVERIFIED; physical audio blocked. See RE-20261129-067 and handoff for counts, limitations, and next exact task.
