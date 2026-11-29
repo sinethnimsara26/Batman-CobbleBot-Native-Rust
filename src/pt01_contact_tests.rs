@@ -236,6 +236,7 @@ fn pt01_held_input_contact_trace() {
     }
     pt01_close_encounter_matrix(&frames);
     pt02_biker_contact_matrix(&frames);
+    pt02_held_input_encounters(&frames);
 }
 
 // PT02: exercise the real Game enemy/event callback with controlled phase
@@ -429,4 +430,145 @@ fn pt01_close_encounter_matrix(frames: &SpriteSet) {
         assert_eq!(cases, 24);
         assert!(valid_controls > 0, "PT01 close matrix: no reachable control on {:?}", stage);
     }
+}
+
+
+// PT02: held-input encounters through the real Game::tick. The existing
+// test-only phase hook samples the player before enemy dispatch. With all
+// other enemies and pickups isolated, the biker before/after tick brackets
+// its sole callback; the matched control uses an unimpeded virtual biker.
+fn pt02_held_input_encounters(frames: &SpriteSet) {
+    use crate::bank_biker::{BikerState, BIKER_INITIAL_Y, BIKER_SPEED};
+    let stage = StageId::Level1B;
+    let ground = CollisionMask::for_stage(stage);
+    let f = fixture(stage, &ground);
+    let mut cases = 0;
+    for dir in [-1, 1] {
+        for scenario in ["stand", "walk", "run", "jump", "punch"] {
+            for gap in [30.0_f32, 48.0] {
+                for invincible in [false, true] {
+                    let make_game = || {
+                        let mut g = setup(stage, f, dir, scenario, GoonState::Stand, true);
+                        g.player.x = f.1;
+                        g.player.dir = dir;
+                        g.bank_goons = None;
+                        g.pickups.fill(true);
+                        g.shots.clear();
+                        g.player_invincible_ticks = if invincible { 35 } else { 0 };
+                        g
+                    };
+                    let mut game = make_game();
+                    let mut control = make_game();
+                    let start_x = game.player.x + game.level_origin_x();
+                    let start_y = game.player.y + game.level_origin_y();
+                    let mut biker = BankBiker::new();
+                    // Canonical rightward travel: from behind a right-facing
+                    // player or in front of a left-facing player. X is staged.
+                    biker.x = start_x - gap;
+                    let initial_biker_x = biker.x;
+                    game.bank_biker = Some(biker);
+                    let mut input = InputState::default();
+                    let mut ctrl_input = InputState::default();
+                    for keys in [&mut input, &mut ctrl_input] {
+                        if matches!(scenario, "walk" | "run" | "jump") {
+                            keys.set(if dir < 0 { VK_LEFT } else { VK_RIGHT }, true);
+                        }
+                        if scenario == "jump" { keys.set(VK_SPACE, true); }
+                        if scenario == "punch" { keys.set(VK_S, true); }
+                    }
+                    let mut crossed = false;
+                    let mut player_crossed_old_center = false;
+                    let mut control_crossed = false;
+                    let mut control_pose_seen = false;
+                    let mut shadow_hits = 0;
+                    let mut native_hits = 0;
+                    for tick in 0..8 {
+                        let pre_px = game.player.x + game.level_origin_x();
+                        let pre_biker = game.bank_biker.as_ref().unwrap().clone();
+                        let pre_health = game.health;
+                        let pre_score = game.score;
+                        CAPTURE.with(|slot| assert!(slot.replace(Some(Capture::default())).is_none()));
+                        game.tick(&mut input, &ground);
+                        let capture = CAPTURE.with(|slot| slot.replace(None).unwrap());
+                        assert!(capture.enemies.is_empty());
+                        let phase = capture.phase.expect("PT02 biker callback not reached");
+                        CAPTURE.with(|slot| assert!(slot.replace(Some(Capture::default())).is_none()));
+                        control.tick(&mut ctrl_input, &ground);
+                        let ctrl = CAPTURE.with(|slot| slot.replace(None).unwrap());
+                        let cp = ctrl.phase.expect("PT02 control callback not reached");
+                        assert!(ctrl.enemies.is_empty());
+                        input.set(VK_SPACE, false);
+                        ctrl_input.set(VK_SPACE, false);
+                        assert!(game.fadeout_tick.is_none() && control.fadeout_tick.is_none());
+                        assert!(game.shots.is_empty() && control.shots.is_empty());
+                        assert_eq!(control.health, 100);
+                        assert_eq!(control.score, 0);
+                        let b = game.bank_biker.as_ref().unwrap();
+                        assert_eq!(b.y, BIKER_INITIAL_Y);
+                        assert_eq!(b.dir, 1.0);
+                        assert_eq!(b.speed, BIKER_SPEED);
+                        let drive = pre_biker.active && pre_biker.state == BikerState::Drive;
+                        if drive {
+                            assert!((b.x - pre_biker.x - BIKER_SPEED).abs() < 0.01);
+                        }
+                        let probe_x = b.x + 50.0 * b.dir + phase.dx;
+                        let probe_y = b.y - 40.0;
+                        let shadow = drive && raster_hit(&frames.frames[phase.frame],
+                            phase.player.x_game, phase.player.y_game, phase.player.dir,
+                            probe_x, probe_y);
+                        let damage = pre_health - game.health;
+                        let score = game.score - pre_score;
+                        assert!(damage == 0 || damage == b.strength as i32);
+                        assert!(score == 0 || score == 100);
+                        assert!(!(damage > 0 && score > 0));
+                        if phase.player.is_invincible { assert_eq!(damage, 0); }
+                        if !drive { assert_eq!((damage, score), (0, 0)); }
+                        if score > 0 { assert_eq!(b.state, BikerState::Fall); }
+                        let relative_cross = drive && pre_biker.x < pre_px
+                            && b.x >= phase.player.x_game;
+                        let old_center_cross = drive && pre_biker.x < pre_px
+                            && phase.player.x_game <= pre_biker.x;
+                        crossed |= relative_cross;
+                        player_crossed_old_center |= old_center_cross;
+                        let virtual_x = initial_biker_x + (tick + 1) as f32 * BIKER_SPEED;
+                        control_crossed |= virtual_x >= cp.player.x_game;
+                        control_pose_seen |= match scenario {
+                            "stand" => cp.dx == 0.0,
+                            "walk" | "run" => cp.dx * dir as f32 > 0.0,
+                            "jump" => cp.player.y_game < start_y - 10.0,
+                            "punch" => cp.player.is_attacking,
+                            _ => unreachable!(),
+                        };
+                        shadow_hits += usize::from(shadow);
+                        native_hits += usize::from(damage > 0 || score > 0);
+                        println!("PT02_HELD_PHASE dir={} scenario={} gap={} invincible={} tick={} player_pre_x={:.2} player=({:.2},{:.2}) player_dir={} state={:?} frame={} requested_dx={:.2} attacking={} hurt_gate={} biker_pre=({:.2},{:.2}) biker_post=({:.2},{:.2}) biker_state={:?}->{:?} probe=({:.2},{:.2}) shadow={} damage={} score={} health={} post_state={:?} relative_cross={} old_center_cross={} control=({:.2},{:.2}) control_dx={:.2} control_frame={} virtual_biker_x={:.2}",
+                            dir, scenario, gap, invincible, tick, pre_px,
+                            phase.player.x_game, phase.player.y_game, phase.player.dir,
+                            phase.player.state_name, phase.frame, phase.dx,
+                            phase.player.is_attacking, phase.player.is_invincible,
+                            pre_biker.x, pre_biker.y, b.x, b.y, pre_biker.state, b.state,
+                            probe_x, probe_y, shadow, damage, score, game.health,
+                            game.player.state, relative_cross, old_center_cross,
+                            cp.player.x_game, cp.player.y_game, cp.dx, cp.frame, virtual_x);
+                    }
+                    assert!(control_pose_seen, "PT02 held-input control pose missing: {} {}", scenario, dir);
+                    if matches!(scenario, "walk" | "run") {
+                        assert!((control.player.x + control.level_origin_x() - start_x) * dir as f32 > 15.0);
+                    }
+                    // Short encounter, no invulnerability expiration and no
+                    // projectile/pickup confounds: at most one damage or defeat.
+                    assert!(game.health == 100 || game.health == 90);
+                    assert!(game.score == 0 || game.score == 100);
+                    if invincible { assert_eq!(game.health, 100); }
+                    println!("PT02_HELD_SUMMARY dir={} scenario={} gap={} invincible={} control_crossed={} relative_crossed={} old_center_crossed={} shadow_hits={} native_hits={} health={} score={} player_travel={:.2} control_travel={:.2}",
+                        dir, scenario, gap, invincible, control_crossed, crossed,
+                        player_crossed_old_center, shadow_hits, native_hits, game.health, game.score,
+                        game.player.x + game.level_origin_x() - start_x,
+                        control.player.x + control.level_origin_x() - start_x);
+                    cases += 1;
+                }
+            }
+        }
+    }
+    assert_eq!(cases, 40);
 }
