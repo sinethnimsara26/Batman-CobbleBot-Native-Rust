@@ -1548,3 +1548,8 @@ The actual added function uses existing Game, CollisionMask, SpriteSet, test-onl
 ### AUD-20261129-065 — 2026-11-29 verification addendum
 
 No implementation changes in this verification batch — Rust code audit not applicable. Previous test-only code at ee1eb56c3406a80062cb0bf78ce0dd0a5b6aaa16 compiled and passed all175 Windows Cargo tests and targeted diagnostic in run46244021381/job141286983641; all1124 old diagnostic rows identical, all320 new rows and40 summaries present. Prior runtime purity unchanged, engineering verification PASS for the bounded diagnostic. Caveat: every damage/score event occurred at tick0, so delayed/jump avoidance is untested. No production geometry changes authorized by raster disagreement alone. Original shape fidelity UNVERIFIED; physical audio blocked. See RE-20261129-067 and handoff for counts, limitations, and next exact task.
+
+
+## AUD-20261129-066 — PT02 delayed diagnostic (static test-only audit)
+
+Inspected actual added test code and verified inverse edit of existing source. Existing test module only, ordinary Rust Option/loops/tuple and existing capture/Game/CollisionMask/SpriteSet, no new dependency, unsafe, FFI or production runtime changes. Preflight validates actual control travel and bounds duration to32, preserves previous assertions and differentiates native event vs source-probe approximation. No code execution yet: engineering verdict PENDING real Windows build/fixture, runtime purity unchanged, exact source fidelity UNVERIFIED. No claims of jump avoidance until measured. See RE-20261129-068 and handoff.

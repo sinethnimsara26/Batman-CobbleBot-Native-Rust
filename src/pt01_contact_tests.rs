@@ -237,6 +237,7 @@ fn pt01_held_input_contact_trace() {
     pt01_close_encounter_matrix(&frames);
     pt02_biker_contact_matrix(&frames);
     pt02_held_input_encounters(&frames);
+    pt02_delayed_encounters(&frames);
 }
 
 // PT02: exercise the real Game enemy/event callback with controlled phase
@@ -571,4 +572,204 @@ fn pt02_held_input_encounters(frames: &SpriteSet) {
         }
     }
     assert_eq!(cases, 40);
+}
+
+
+// Delayed encounters are deliberately separate from the verified close matrix.
+// Preflight uses the actual no-enemy Game::tick on the source mask, not an
+// assumed flat street or a synthetic collision mask.
+fn pt02_delayed_setup(f: (usize, f32, f32), dir: i32, scenario: &str,
+    invincible: bool) -> (Game, InputState) {
+    let mut game = setup(StageId::Level1B, f, dir, scenario, GoonState::Stand, true);
+    game.player.x = f.1;
+    game.player.dir = dir;
+    game.bank_goons = None;
+    game.pickups.fill(true);
+    game.shots.clear();
+    game.player_invincible_ticks = if invincible { 35 } else { 0 };
+    let mut input = InputState::default();
+    if scenario != "stand" {
+        input.set(if dir < 0 { VK_LEFT } else { VK_RIGHT }, true);
+    }
+    if scenario == "jump" {
+        input.set(VK_SPACE, true);
+    }
+    (game, input)
+}
+
+fn pt02_delayed_tick(game: &mut Game, input: &mut InputState,
+    ground: &CollisionMask) -> Option<Phase> {
+    CAPTURE.with(|slot| assert!(slot.replace(Some(Capture::default())).is_none()));
+    game.tick(input, ground);
+    let capture = CAPTURE.with(|slot| slot.replace(None).unwrap());
+    assert!(capture.enemies.is_empty());
+    // One press, then release: do not turn this into a glide experiment.
+    input.set(VK_SPACE, false);
+    capture.phase
+}
+
+fn pt02_delayed_fixture(ground: &CollisionMask, base: (usize, f32, f32),
+    dir: i32, scenario: &str, gap: f32) -> ((usize, f32, f32), usize) {
+    use crate::bank_biker::BIKER_SPEED;
+    const MAX_TICKS: usize = 32;
+    // Try the verified corridor first, then nearby starts on the same
+    // authored street plane. Actual control traversal qualifies each start.
+    for offset in std::iter::once(0).chain((-1000..=1000).step_by(50).filter(|x| *x != 0)) {
+        let f = (base.0, base.1 + offset as f32, base.2);
+        if !(-20..=20).step_by(5).all(|dx| {
+            let x = f.1 + dx as f32;
+            ground.solid(x, f.2 + 3.0) && !ground.solid(x, f.2 - 4.0)
+                && !ground.solid(x, f.2 - 75.0)
+        }) { continue; }
+        let (mut g, mut input) = pt02_delayed_setup(f, dir, scenario, false);
+        let start_x = g.player.x + g.level_origin_x();
+        let start_y = g.player.y + g.level_origin_y();
+        let mut airborne_before_window = false;
+        let mut first_window = None;
+        let mut end_tick = None;
+        for tick in 0..MAX_TICKS {
+            let pre_x = g.player.x;
+            let pre_dx = g.player.dx;
+            let Some(p) = pt02_delayed_tick(&mut g, &mut input, ground) else { break; };
+            if g.fadeout_tick.is_some() || g.health != 100 || g.score != 0
+                || !g.shots.is_empty() || (g.player.x - pre_x - pre_dx).abs() > 0.05 {
+                break;
+            }
+            // Ground scenarios must stay on this street plane; the jump may
+            // rise but must not fall to a different floor or pit.
+            if p.player.y_game > start_y + 8.0
+                || (scenario != "jump" && (p.player.y_game - start_y).abs() > 8.0) {
+                break;
+            }
+            let virtual_x = start_x - gap + (tick + 1) as f32 * BIKER_SPEED;
+            let rel = p.player.x_game - virtual_x;
+            if first_window.is_none() && rel.abs() <= 45.0 {
+                first_window = Some(tick);
+                if scenario == "jump" && !airborne_before_window { break; }
+            }
+            if first_window.is_none() && p.player.y_game < start_y - 10.0
+                && g.player.jumping && !g.player.on_ground {
+                airborne_before_window = true;
+            }
+            if end_tick.is_none() && rel < -0.001 {
+                // Require two samples after a strict crossing, within the
+                // 35-tick native invulnerability period.
+                end_tick = Some(tick + 2);
+            }
+            if end_tick == Some(tick) && first_window.is_some() {
+                return (f, tick + 1);
+            }
+        }
+    }
+    panic!("PT02 delayed: no qualified street control dir={} scenario={} gap={}", dir, scenario, gap);
+}
+
+fn pt02_delayed_encounters(frames: &SpriteSet) {
+    use crate::bank_biker::{BikerState, BIKER_INITIAL_Y, BIKER_SPEED};
+    let ground = CollisionMask::for_stage(StageId::Level1B);
+    let base = fixture(StageId::Level1B, &ground);
+    let mut cases = 0;
+    for dir in [-1, 1] {
+        for scenario in ["stand", "run", "jump"] {
+            for gap in [120.0_f32, 144.0] {
+                let (f, ticks) = pt02_delayed_fixture(&ground, base, dir, scenario, gap);
+                for invincible in [false, true] {
+                    let (mut game, mut input) = pt02_delayed_setup(f, dir, scenario, invincible);
+                    let (mut control, mut ctrl_input) = pt02_delayed_setup(f, dir, scenario, invincible);
+                    let start_x = game.player.x + game.level_origin_x();
+                    let start_y = game.player.y + game.level_origin_y();
+                    let mut biker = BankBiker::new();
+                    biker.x = start_x - gap;
+                    game.bank_biker = Some(biker);
+                    let mut first_native = None;
+                    let mut first_shadow = None;
+                    let mut first_eligible_shadow = None;
+                    let mut first_window = None;
+                    let mut first_control_window = None;
+                    let mut first_control_airborne = None;
+                    let mut strict_cross = None;
+                    let mut equal_center = None;
+                    let mut control_cross = None;
+                    let mut old_center = None;
+                    for tick in 0..ticks {
+                        let pre_px = game.player.x + game.level_origin_x();
+                        let pre_biker_x = game.bank_biker.as_ref().unwrap().x;
+                        let pre_health = game.health;
+                        let p = pt02_delayed_tick(&mut game, &mut input, &ground)
+                            .expect("PT02 delayed game callback missing");
+                        let cp = pt02_delayed_tick(&mut control, &mut ctrl_input, &ground)
+                            .expect("PT02 delayed control callback missing");
+                        assert!(game.fadeout_tick.is_none() && control.fadeout_tick.is_none());
+                        assert_eq!((control.health, control.score), (100, 0));
+                        assert_eq!(game.score, 0);
+                        assert!(game.shots.is_empty() && control.shots.is_empty());
+                        let b = game.bank_biker.as_ref().unwrap();
+                        assert!(b.active && b.state == BikerState::Drive);
+                        assert_eq!((b.y, b.speed, b.dir), (BIKER_INITIAL_Y, BIKER_SPEED, 1.0));
+                        assert!((b.x - pre_biker_x - BIKER_SPEED).abs() < 0.01);
+                        let rel = p.player.x_game - b.x;
+                        let virtual_x = start_x - gap + (tick + 1) as f32 * BIKER_SPEED;
+                        let ctrl_rel = cp.player.x_game - virtual_x;
+                        let probe_x = b.x + 50.0 * b.dir + p.dx;
+                        let probe_y = b.y - 40.0;
+                        let shadow = raster_hit(&frames.frames[p.frame], p.player.x_game,
+                            p.player.y_game, p.player.dir, probe_x, probe_y);
+                        let damage = pre_health - game.health;
+                        assert!(!p.player.is_attacking);
+                        assert!(damage == 0 || damage == b.strength as i32);
+                        if p.player.is_invincible { assert_eq!(damage, 0); }
+                        if tick == 0 {
+                            assert!(rel.abs() > 45.0);
+                            assert_eq!(damage, 0, "PT02 delayed contact at tick zero");
+                        }
+                        if damage > 0 { first_native.get_or_insert(tick); }
+                        if shadow {
+                            first_shadow.get_or_insert(tick);
+                            if !p.player.is_invincible { first_eligible_shadow.get_or_insert(tick); }
+                        }
+                        if rel.abs() <= 45.0 { first_window.get_or_insert(tick); }
+                        if ctrl_rel.abs() <= 45.0 { first_control_window.get_or_insert(tick); }
+                        if cp.player.y_game < start_y - 10.0 && control.player.jumping
+                            && !control.player.on_ground {
+                            first_control_airborne.get_or_insert(tick);
+                        }
+                        if rel < -0.001 { strict_cross.get_or_insert(tick); }
+                        if rel.abs() <= 0.001 { equal_center.get_or_insert(tick); }
+                        if ctrl_rel < -0.001 { control_cross.get_or_insert(tick); }
+                        if pre_px > pre_biker_x && p.player.x_game <= pre_biker_x {
+                            old_center.get_or_insert(tick);
+                        }
+                        println!("PT02_DELAY_PHASE dir={} scenario={} gap={} invincible={} tick={} player_pre_x={:.2} player=({:.2},{:.2}) player_dir={} phase_state={:?} frame={} requested_dx={:.2} attacking={} hurt_gate={} biker_pre_x={:.2} biker_post=({:.2},{:.2}) rel={:.2} probe=({:.2},{:.2}) vertical_probe_delta={:.2} shadow={} damage={} health={} post_state={:?} control=({:.2},{:.2}) control_frame={} control_dx={:.2} control_airborne={} control_rel={:.2}",
+                            dir, scenario, gap, invincible, tick, pre_px, p.player.x_game,
+                            p.player.y_game, p.player.dir, p.player.state_name, p.frame, p.dx,
+                            p.player.is_attacking, p.player.is_invincible, pre_biker_x, b.x, b.y,
+                            rel, probe_x, probe_y, probe_y - p.player.y_game, shadow, damage,
+                            game.health, game.player.state, cp.player.x_game, cp.player.y_game,
+                            cp.frame, cp.dx, control.player.jumping && !control.player.on_ground, ctrl_rel);
+                    }
+                    let cw = first_control_window.expect("PT02 delayed control never entered horizontal range");
+                    assert!(cw > 0);
+                    assert!(control_cross.is_some(), "PT02 delayed control failed strict crossing");
+                    if scenario == "jump" {
+                        assert!(first_control_airborne.expect("PT02 delayed control never rose") < cw,
+                            "PT02 delayed jump must rise before horizontal contact window");
+                    }
+                    if scenario == "run" {
+                        assert!((control.player.x + control.level_origin_x() - start_x)
+                            * dir as f32 > 15.0);
+                    }
+                    assert!(game.health == 100 || game.health == 90);
+                    if invincible { assert_eq!(game.health, 100); }
+                    println!("PT02_DELAY_SUMMARY dir={} scenario={} gap={} invincible={} fixture_x={:.2} fixture_floor={:.2} ticks={} first_native={:?} first_shadow={:?} first_eligible_shadow={:?} first_window={:?} first_control_window={:?} first_control_airborne={:?} strict_cross={:?} equal_center={:?} old_center={:?} control_cross={:?} health={} travel={:.2} control_travel={:.2}",
+                        dir, scenario, gap, invincible, f.1, f.2, ticks, first_native, first_shadow,
+                        first_eligible_shadow, first_window, first_control_window, first_control_airborne,
+                        strict_cross, equal_center, old_center, control_cross, game.health,
+                        game.player.x + game.level_origin_x() - start_x,
+                        control.player.x + control.level_origin_x() - start_x);
+                    cases += 1;
+                }
+            }
+        }
+    }
+    assert_eq!(cases, 24);
 }
