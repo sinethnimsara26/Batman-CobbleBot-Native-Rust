@@ -238,6 +238,7 @@ fn pt01_held_input_contact_trace() {
     pt02_biker_contact_matrix(&frames);
     pt02_held_input_encounters(&frames);
     pt02_delayed_encounters(&frames);
+    pt03_damage_cadence(&frames);
 }
 
 // PT02: exercise the real Game enemy/event callback with controlled phase
@@ -772,4 +773,74 @@ fn pt02_delayed_encounters(frames: &SpriteSet) {
         }
     }
     assert_eq!(cases, 24);
+}
+
+
+// PT03: measure native repeated single-goon damage, not an original
+// Flash cadence oracle. Real masks, authored goon, real Game::tick and
+// matched no-input invincibility controls. Keep previous traces untouched.
+fn pt03_damage_cadence(frames: &SpriteSet) {
+    let mut cases = 0;
+    for stage in [StageId::Level1B, StageId::Level2A] {
+        let ground = CollisionMask::for_stage(stage);
+        let f = fixture(stage, &ground);
+        for dir in [-1, 1] {
+            for initial in [GoonState::Stand, GoonState::Attack] {
+                for invincible in [false, true] {
+                    let mut game = setup(stage, f, dir, "stand", initial, false);
+                    game.player.x = f.1 - dir as f32 * 50.0;
+                    game.player_invincible_ticks = if invincible { 200 } else { 0 };
+                    game.pickups.fill(true);
+                    game.labs_health_collected = true;
+                    game.shots.clear();
+                    let mut input = InputState::default();
+                    let mut damage_ticks = Vec::<usize>::new();
+                    let mut attacks = 0;
+                    let strength = game.bank_goons.as_ref().unwrap().goons[f.0].strength;
+                    assert_eq!(strength, if stage == StageId::Level1B { 5 } else { 10 });
+                    for tick in 0..96usize {
+                        let e = &game.bank_goons.as_ref().unwrap().goons[f.0];
+                        let (before_state, before_frame, before_counter) = (e.state, e.frame, e.attack_count);
+                        let pre_health = game.health;
+                        let pre_invincible = game.player_invincible_ticks;
+                        CAPTURE.with(|slot| assert!(slot.replace(Some(Capture::default())).is_none()));
+                        game.tick(&mut input, &ground);
+                        let capture = CAPTURE.with(|slot| slot.replace(None).unwrap());
+                        let p = capture.phase.expect("PT03 fixture did not reach enemy phase");
+                        assert_eq!(capture.enemies.len(), 1, "PT03 single authored goon");
+                        assert!(game.fadeout_tick.is_none() && game.shots.is_empty());
+                        assert_eq!(game.score, 0);
+                        let e = &game.bank_goons.as_ref().unwrap().goons[f.0];
+                        assert!(e.active && e.health > 0);
+                        let damage = pre_health - game.health;
+                        assert!(damage == 0 || damage == strength);
+                        if invincible || p.player.is_invincible { assert_eq!(damage, 0); }
+                        if damage > 0 {
+                            if let Some(previous) = damage_ticks.last() {
+                                assert!(tick - *previous >= 35, "PT03 damage during native cooldown");
+                            }
+                            damage_ticks.push(tick);
+                            assert_eq!(game.player_invincible_ticks, 35);
+                        }
+                        if before_state != GoonState::Attack && e.state == GoonState::Attack {
+                            attacks += 1;
+                        }
+                        let probe_x = e.x + 50.0 * e.dir as f32 + p.dx;
+                        let shadow = raster_hit(&frames.frames[p.frame], p.player.x_game,
+                            p.player.y_game, p.player.dir, probe_x, e.y - 20.0);
+                        println!("PT03_CADENCE_PHASE stage={:?} dir={} initial={:?} invincible={} tick={} player=({:.2},{:.2}) frame={} dx={:.2} gate={} inv={}->{} enemy=({:.2},{:.2}) enemy_state={:?}->{:?} child_frame={}->{} counter={:.2}->{:.2} shadow={} damage={} health={}",
+                            stage, dir, initial, invincible, tick, p.player.x_game, p.player.y_game,
+                            p.frame, p.dx, p.player.is_invincible, pre_invincible,
+                            game.player_invincible_ticks, e.x, e.y, before_state, e.state,
+                            before_frame, e.frame, before_counter, e.attack_count, shadow, damage, game.health);
+                    }
+                    assert_eq!(game.health, 100 - strength * damage_ticks.len() as i32);
+                    println!("PT03_CADENCE_SUMMARY stage={:?} dir={} initial={:?} invincible={} strength={} attack_entries={} damage_ticks={:?} health={}",
+                        stage, dir, initial, invincible, strength, attacks, damage_ticks, game.health);
+                    cases += 1;
+                }
+            }
+        }
+    }
+    assert_eq!(cases, 16);
 }

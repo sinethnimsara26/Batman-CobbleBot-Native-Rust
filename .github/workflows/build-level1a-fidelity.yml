@@ -140,6 +140,17 @@ jobs:
           path: .generated/pt02-check-batarang-source.json
           if-no-files-found: error
 
+      - name: Extract original projectile lifecycle and goon damage cadence evidence
+        shell: pwsh
+        run: python reverse-engineering/tools/pt03_combat_source_probe.py --work .generated
+
+      - name: Upload PT02 projectile and PT03 cadence AVM1 evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: Batman-CobbleBot-PT03-Combat-Source
+          path: .generated/pt03-combat-source.json
+          if-no-files-found: error
+
       - name: Rebuild original Level 1A assets from SWF
         shell: pwsh
         run: |
