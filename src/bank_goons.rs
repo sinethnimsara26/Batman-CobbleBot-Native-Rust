@@ -660,7 +660,8 @@ impl BankGoon {
             return;
         }
 
-        // Active attack triggers across Stand, Walk, and Retreat matching AVM1 goonAI
+        // Back-turned counterattack stays separate from the proximity and
+        // Stand gates, which are shared with tick_noncombat below.
         if !matches!(self.state, GoonState::Idle | GoonState::Intro) && self.same_combat_plane(player.y_game) {
             let range = (self.x - player.x_game).abs();
             // Trigger 1: back-turned goon turns and counter-attacks if Batman swings behind it
@@ -670,13 +671,6 @@ impl BankGoon {
                     || (self.dir == -1 && player.dir == -1 && self.x < player.x_game))
             {
                 self.dir = -self.dir;
-                self.attack_count = 0.0;
-                self.set_state(GoonState::Attack);
-                return;
-            }
-            // Trigger 2: walk close into real strike distance (<= 74px) before swinging
-            if range <= 74.0 && self.attack_count >= 5.0 {
-                self.dir = if self.x >= player.x_game { -1 } else { 1 };
                 self.attack_count = 0.0;
                 self.set_state(GoonState::Attack);
                 return;
@@ -724,14 +718,20 @@ impl BankGoon {
                 self.dir = 1;
             }
         }
+        // Original goonAI 116005..116174: range < 80 and attackCount > 10.
+        // Retain the native same-floor qualification and facing policy;
+        // this is not a rewrite of the Flash movement or callback schedule.
+        if range < 80.0 && same_plane && self.attack_count > 10.0
+            && matches!(self.state, GoonState::Stand | GoonState::Walk | GoonState::Retreat)
+        {
+            self.dir = if self.x >= player_x { -1 } else { 1 };
+            self.attack_count = 0.0;
+            self.set_state(GoonState::Attack);
+            return;
+        }
         if range < 50.0 && rangey < 420.0 {
             let desired_dir = if self.x >= player_x { -1 } else { 1 };
-            if self.attack_count > 5.0 && same_plane && !matches!(self.state, GoonState::Idle | GoonState::Intro) {
-                self.dir = desired_dir;
-                self.attack_count = 0.0;
-                self.set_state(GoonState::Attack);
-                return;
-            } else if self.state == GoonState::Stand
+            if self.state == GoonState::Stand
                 && self.attack_count < 3.0
                 && same_plane
                 && self.can_advance_dir(collision, -desired_dir)
@@ -774,7 +774,13 @@ impl BankGoon {
                 self.frame = (self.frame + 1) % clip.frame_count().max(1);
 
                 let desired_dir = if self.x >= player_x { -1 } else { 1 };
-                if range <= 74.0 && same_plane && self.attack_count >= 5.0 {
+                // Original Stand branch 116448..116610 increments the
+                // counter, then requires range < 100, count > 5 and
+                // Math.random() - Math.random() > 0.7. Draw only when
+                // eligible here to limit unrelated native RNG drift.
+                if range < 100.0 && same_plane && self.attack_count > 5.0
+                    && rng.next_f32() - rng.next_f32() > 0.7
+                {
                     self.dir = desired_dir;
                     self.attack_count = 0.0;
                     self.set_state(GoonState::Attack);
@@ -1522,6 +1528,84 @@ mod tests {
         }
         assert!(!goon.active);
         assert!(!goon.visible);
+    }
+
+    #[test]
+    fn source_goon_attack_initiation_gates() {
+        for stage in [StageId::Level1B, StageId::Level2A] {
+            let ground = CollisionMask::for_stage(stage);
+            let make_goon = || {
+                if stage == StageId::Level1B {
+                    BankGoon::from_spawn(BANK_GOON_SPAWNS[0])
+                } else {
+                    BankGoon::from_labs2a(crate::stage::labs2a::GOONS[0], 0)
+                }
+            };
+            for (range, count, expected) in [
+                (65.0, 5.0, false), (49.0, 6.0, false),
+                (79.0, 10.0, false), (79.0, 11.0, true),
+                (80.0, 11.0, false),
+            ] {
+                // Walk has no Stand random gate; check both public paths.
+                for combat in [false, true] {
+                    let mut g = make_goon();
+                    g.set_state(GoonState::Walk);
+                    g.dir = 1;
+                    g.attack_count = count;
+                    let ctx = PlayerCombatContext {
+                        x_game: g.x + range, y_game: g.y - 75.0, dir: -1,
+                        is_attacking: false, is_invincible: false, state_name: "stand",
+                    };
+                    let mut rng = GoonRng::new(600);
+                    let mut events = Vec::new();
+                    if combat {
+                        g.tick_combat(&ctx, &ground, &mut rng, &mut events);
+                    } else {
+                        g.tick_noncombat(ctx.x_game, ctx.y_game, &ground, &mut rng);
+                    }
+                    assert_eq!(g.state == GoonState::Attack, expected,
+                        "{:?} range={} count={} combat={}", stage, range, count, combat);
+                    if expected { assert_eq!(g.attack_count, 0.0); }
+                    assert!(events.is_empty());
+                }
+            }
+            let mut accepted = 0;
+            let mut rejected = 0;
+            // At 60px there is no native walk or retreat fallback at
+            // count 5. The incremented count is 6, so only random can
+            // start Attack on this tick. Match the actual native RNG.
+            for seed in 1..=256 {
+                let mut g = make_goon();
+                g.set_state(GoonState::Stand);
+                g.attack_count = 5.0;
+                let mut rng = GoonRng::new(seed);
+                let mut oracle = rng;
+                let expected = oracle.next_f32() - oracle.next_f32() > 0.7;
+                let (px, py) = (g.x + 60.0, g.y - 75.0);
+                g.tick_noncombat(px, py, &ground, &mut rng);
+                assert_eq!(g.state == GoonState::Attack, expected);
+                assert_eq!(rng, oracle);
+                if expected {
+                    accepted += 1;
+                    assert_eq!(g.attack_count, 0.0);
+                } else {
+                    rejected += 1;
+                    assert_eq!(g.attack_count, 6.0);
+                }
+            }
+            assert!(accepted > 0 && rejected > 0);
+            // Stand's random gate is strictly >5 after increment, not >=5.
+            let mut g = make_goon();
+            g.set_state(GoonState::Stand);
+            g.attack_count = 4.0;
+            let mut rng = GoonRng::new(600);
+            let original_rng = rng;
+            let (px, py) = (g.x + 60.0, g.y - 75.0);
+            g.tick_noncombat(px, py, &ground, &mut rng);
+            assert_eq!(g.state, GoonState::Stand);
+            assert_eq!(g.attack_count, 5.0);
+            assert_eq!(rng, original_rng);
+        }
     }
 
     #[test]
