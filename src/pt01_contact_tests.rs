@@ -235,6 +235,7 @@ fn pt01_held_input_contact_trace() {
         }
     }
     pt01_close_encounter_matrix(&frames);
+    pt01_close_walk_retreat_transition();
     pt02_biker_contact_matrix(&frames);
     pt02_held_input_encounters(&frames);
     pt02_delayed_encounters(&frames);
@@ -434,6 +435,93 @@ fn pt01_close_encounter_matrix(frames: &SpriteSet) {
     }
 }
 
+
+
+// Isolate enemy-initiated motion on the actual authored floor, with
+// Batman stationary. This tests the narrow source transition, not
+// whether all original vector-shape contacts prevent relative crossing.
+fn pt01_close_walk_retreat_transition() {
+    use crate::bank_goons::{GoonRng, check_goon_wall_for_stage, check_goon_edge_for_stage};
+    for stage in [StageId::Level1B, StageId::Level2A] {
+        let ground = CollisionMask::for_stage(stage);
+        let f = fixture(stage, &ground);
+        for dir in [-1_i32, 1] {
+            for (gap, count, expected_step) in [
+                (4.0_f32, 0.0_f32, -1.0_f32),
+                (30.0, 6.0, -1.0),
+                (49.0, 10.0, -1.0),
+                (50.0, 0.0, 1.0),
+                (30.0, 11.0, 0.0),
+            ] {
+                for combat in [false, true] {
+                    let game = setup(stage, f, dir, "stand", GoonState::Walk, false);
+                    let mut enemy = game.bank_goons.as_ref().unwrap().goons[f.0].clone();
+                    let ex = enemy.x;
+                    enemy.dir = dir as i8;
+                    enemy.attack_count = count;
+                    let px = ex + gap * dir as f32;
+                    let py = enemy.y - 75.0;
+                    let dx = expected_step * enemy.speed * dir as f32;
+                    if dx != 0.0 {
+                        assert!(!check_goon_wall_for_stage(stage, &ground, ex, enemy.y, dx));
+                        assert!(check_goon_edge_for_stage(stage, &ground, ex, enemy.y,
+                            50.0 * dx.signum()), "PT01 retreat fixture needs clear ground");
+                    }
+                    let ctx = PlayerCombatContext {
+                        x_game: px, y_game: py, dir: -dir,
+                        is_attacking: false, is_invincible: false, state_name: "stand",
+                    };
+                    let mut rng = GoonRng::new(600);
+                    let mut events = Vec::new();
+                    if combat {
+                        enemy.tick_combat(&ctx, &ground, &mut rng, &mut events);
+                    } else {
+                        enemy.tick_noncombat(px, py, &ground, &mut rng);
+                    }
+                    assert!((enemy.x - ex - dx).abs() < 0.01,
+                        "PT01 close Walk {:?} dir={} gap={} count={} combat={}",
+                        stage, dir, gap, count, combat);
+                    if count == 11.0 {
+                        assert_eq!(enemy.state, GoonState::Attack);
+                        assert_eq!(enemy.attack_count, 0.0);
+                    } else if gap < 50.0 && count == 0.0 {
+                        assert_eq!(enemy.state, GoonState::Retreat);
+                    } else if gap == 50.0 {
+                        assert_eq!(enemy.state, GoonState::Walk);
+                    }
+                    assert!(events.is_empty());
+                    println!("PT01_RETREAT_BOUNDARY stage={:?} dir={} gap={} count={} combat={} step={:.2} state={:?}",
+                        stage, dir, gap, count, combat, enemy.x - ex, enemy.state);
+                }
+            }
+            for gap in [4.0_f32, 30.0] {
+                let mut game = setup(stage, f, -dir, "stand", GoonState::Walk, false);
+                game.player.x = f.1 + gap * dir as f32;
+                game.player_invincible_ticks = 0;
+                let px = game.player.x + game.level_origin_x();
+                let (ex, speed) = {
+                    let enemy = &mut game.bank_goons.as_mut().unwrap().goons[f.0];
+                    enemy.dir = dir as i8;
+                    enemy.attack_count = 0.0;
+                    (enemy.x, enemy.speed)
+                };
+                // Exact relative placement in game coordinates, irrespective
+                // of the stage-local fixture's world origin.
+                assert!((px - ex - gap * dir as f32).abs() < 0.01);
+                game.tick(&mut InputState::default(), &ground);
+                let post_px = game.player.x + game.level_origin_x();
+                let enemy = &game.bank_goons.as_ref().unwrap().goons[f.0];
+                assert!((post_px - px).abs() < 0.01);
+                assert!((enemy.x - ex + speed * dir as f32).abs() < 0.01);
+                assert_eq!(enemy.state, GoonState::Retreat);
+                assert_eq!(game.health, 100);
+                assert!(game.fadeout_tick.is_none());
+                println!("PT01_RETREAT_STATIONARY stage={:?} dir={} gap={} player_step={:.2} enemy_step={:.2} health={}",
+                    stage, dir, gap, post_px - px, enemy.x - ex, game.health);
+            }
+        }
+    }
+}
 
 // PT02: held-input encounters through the real Game::tick. The existing
 // test-only phase hook samples the player before enemy dispatch. With all

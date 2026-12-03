@@ -731,7 +731,13 @@ impl BankGoon {
         }
         if range < 50.0 && rangey < 420.0 {
             let desired_dir = if self.x >= player_x { -1 } else { 1 };
-            if self.state == GoonState::Stand
+            // Original goonAI 116179..116305 selects Retreat before
+            // dispatching the movement state (after the attack gate).
+            // Apply the missing Walk transition on the native combat plane.
+            // Keep the current facing: source Retreat subtracts speed * dir.
+            if self.state == GoonState::Walk && rangey < 400.0 && same_plane {
+                self.set_state(GoonState::Retreat);
+            } else if self.state == GoonState::Stand
                 && self.attack_count < 3.0
                 && same_plane
                 && self.can_advance_dir(collision, -desired_dir)
