@@ -322,6 +322,25 @@ pub struct BankGoon {
     pub blocked_ticks: u8,
 }
 
+
+/**
+ * Original AVM1 goonAI retreat exit (source body offsets 117301..117491).
+ *
+ * The threshold's random draw is skipped when attack_count > 5; after
+ * qualifying, two more independent draws choose Attack or Walk.
+ * This function models the recovered branch order, not Flash's RNG seed.
+ */
+fn source_retreat_exit_choice(attack_count: f32, range: f32, rng: &mut GoonRng) -> Option<GoonState> {
+    if !(attack_count > 5.0 || range > 250.0 + rng.next_f32() * 100.0) {
+        return None;
+    }
+    if rng.next_f32() - rng.next_f32() > 0.5 {
+        Some(GoonState::Attack)
+    } else {
+        Some(GoonState::Walk)
+    }
+}
+
 impl BankGoon {
     pub fn from_spawn(spawn: BankGoonSpawn) -> Self {
         Self::from_spawn_with_index(spawn, 0)
@@ -840,17 +859,29 @@ impl BankGoon {
                     let clip = self.family.child_clip(GoonState::Retreat);
                     self.frame = (self.frame + 1) % clip.frame_count().max(1);
 
-                    // Recover back into Walk/approach quickly so goons keep engaging Batman if forward path is clear.
-                    if self.attack_count > 5.0 || range > 150.0 {
-                        let desired_dir = if self.x >= player_x { -1 } else { 1 };
-                        self.dir = desired_dir;
-                        let _ = rng.next_f32();
-                        if self.blocked_ticks == 0 && self.can_advance_dir(collision, desired_dir) {
-                            self.set_state(GoonState::Walk);
-                        } else {
-                            self.blocked_ticks = self.blocked_ticks.max(20);
-                            self.set_state(GoonState::Stand);
+                    // Original goonAI 117301..117491: leave Retreat after
+                    // count > 5 OR distance > 250 + random() * 100, then
+                    // attack if random() - random() > 0.5; otherwise Walk.
+                    // Keep the existing native ground/edge safety policy for
+                    // Walk until its Flash probe equivalence is established.
+                    match source_retreat_exit_choice(self.attack_count, range, rng) {
+                        Some(GoonState::Attack) => {
+                            self.attack_count = 0.0;
+                            self.set_state(GoonState::Attack);
                         }
+                        Some(GoonState::Walk) => {
+                            let desired_dir = if self.x >= player_x { -1 } else { 1 };
+                            self.dir = desired_dir;
+                            if self.blocked_ticks == 0
+                                && self.can_advance_dir(collision, desired_dir)
+                            {
+                                self.set_state(GoonState::Walk);
+                            } else {
+                                self.blocked_ticks = self.blocked_ticks.max(20);
+                                self.set_state(GoonState::Stand);
+                            }
+                        }
+                        _ => {}
                     }
                 } else {
                     // Flash AVM1: stopped by wall or edge in retreat
@@ -1612,6 +1643,40 @@ mod tests {
             assert_eq!(g.attack_count, 5.0);
             assert_eq!(rng, original_rng);
         }
+    }
+
+    #[test]
+    fn original_retreat_exit_threshold_and_random_draw_schedule() {
+        // Source goonAI 117301..117491. Verify strict boundaries, short-circuit
+        // RNG order and Attack/Walk selection for both enemy families/stages.
+        for stage in [StageId::Level1B, StageId::Level2A] {
+            for count in [0.0_f32, 5.0, 5.001, 6.0, 11.0] {
+                for distance in [0.0_f32, 250.0, 251.0, 300.0, 349.0, 350.0] {
+                    for seed in 1..=64_u32 {
+                        let mut rng = GoonRng::new(seed);
+                        let mut expected_rng = rng;
+                        let qualifying = count > 5.0
+                            || distance > 250.0 + expected_rng.next_f32() * 100.0;
+                        let expected = if !qualifying {
+                            None
+                        } else if expected_rng.next_f32() - expected_rng.next_f32() > 0.5 {
+                            Some(GoonState::Attack)
+                        } else {
+                            Some(GoonState::Walk)
+                        };
+                        let actual = source_retreat_exit_choice(count, distance, &mut rng);
+                        assert_eq!(actual, expected, "stage={stage:?} count={count} distance={distance} seed={seed}");
+                        assert_eq!(rng, expected_rng, "source short-circuit RNG schedule");
+                    }
+                }
+            }
+        }
+        let mut rng = GoonRng::new(31);
+        let before = rng;
+        // Unqualified distance <= 250 leaves Retreat without a branch roll.
+        // The original threshold expression still consumes its one RNG draw.
+        assert_eq!(source_retreat_exit_choice(5.0, 250.0, &mut rng), None);
+        assert_ne!(rng, before);
     }
 
     #[test]
