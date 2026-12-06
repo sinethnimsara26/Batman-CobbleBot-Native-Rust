@@ -1,5 +1,12 @@
 # Persistent development tasks — Batman Rust port
 
+## 2026-12-06 — Superseding active run and QA gate
+
+- Latest code/test [`c5ef409c670b8294c959ab3ac6e8d54647c2fea2`](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/commit/c5ef409c670b8294c959ab3ac6e8d54647c2fea2): one-token `u32` -> `u64` test seed correction after source-retreat patch `7c9183c`; production behavior unchanged. First run [#47643995470](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/47643995470) automatically **CANCELLED** during asset bake because new code push superseded it; no Rust compile result from old run. Only corrected [run #47644357334](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/47644357334), job146065847619, **IN_PROGRESS** at checkpoint. Expected177 tests if it reaches Cargo. No duplicate dispatch.
+- **LATEST VERIFIED:** earlier code `0ed2db1ba43cb5311f1b3807d40732c5c018e7a6` / successful [run #47102474421](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/47102474421) /176/176. PT05 Level2B right podium source-located and tested, time extension 600 seconds, Penguin disappearing meter, biker, elevators and staged campaign route already in that tested baseline. New retreat exit and seeded test remain IMPLEMENTED-UNVERIFIED, human playability/audio unverified.
+- NEXT recover single corrected run, compare all old PT01/PT02/PT03 and full Windows acceptance gates. No changes to gameplay or further QA dispatch before diagnosing it. No merging/releasing.
+
+
 ## 2026-12-06 — Level 2 playability blocker matrix and source-retreat batch
 
 - **AUTOMATED-VERIFIED at prior tested SHA `0ed2db1ba43cb5311f1b3807d40732c5c018e7a6` / Windows run [#47102474421](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/47102474421):** 176 Cargo tests, full Level2 route and run2 reset, native GUI pilot/legacy+HQ, 10:00 Level2B clock and exact 600-second expiry test, 1x/HQ Penguin health bar hidden at first invisible death frame, biker combat, goon retreat and 2A/2B elevators. All 48 close-contact goon cases: no relative crossing witness on this tested SHA. Original/human playability **NOT certified**.

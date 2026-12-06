@@ -1,5 +1,12 @@
 # AI engineering worklog — chronological, evidence-linked
 
+## 2026-12-06 — Caught and repaired new test seed type mismatch; GitHub CI concurrency superseded old run
+
+- Static post-write check found new 3840-case Rust test used `for seed in 1..=64_u32` while canonical `GoonRng::new` parameter is `u64`. This was an introduced compile incompatibility, so corrected only token to `1..=64_u64` in src/bank_goons.rs, code commit [`c5ef409c670b8294c959ab3ac6e8d54647c2fea2`](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/commit/c5ef409c670b8294c959ab3ac6e8d54647c2fea2) (one addition/one deletion; previous source retreat behavior unchanged). Code SHA/branch and diff verified live.
+- Previous [run #47643995470](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/47643995470) for `7c9183c` was automatically cancelled at ~11:32Z during source asset bake by GitHub Actions concurrency following corrected push; previous failed upload-artifact steps were cleanup on cancellation, **not** quota or new build failure. No compile result. Corrected [run #47644357334](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/47644357334), job146065847619, started and in Python setup at checkpoint; only live run, no extra dispatch.
+- Prior run47102474421 remains fully green/176. Full 1x/HQ/GUI/campaign and new regression test at `c5ef409c670b8294c959ab3ac6e8d54647c2fea2` currently UNVERIFIED. This is a docs-only [skip ci] checkpoint; NEXT recover corrected run and compare old gates; no further unrelated code, no merge/release/Level3A.
+
+
 ## 2026-12-06 — Recovered latest Windows QA; original goon retreat exit now source-backed (code CI PENDING)
 
 - Recovery: live branch `revive/level2-b32-e2e-qa-closeout-2026-11-14` draft [PR #64](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/pull/64), stacked on #63 at `a89d262a`, pre-write HEAD `ab4d12cb48280a38d1d099e087c6d28111d1a7eb`. Read AGENTS, mandatory workflow/Windows QA protocols, HANDOFF, TASKS, WORKLOG, RE LEDGER and RUST AUDIT. Notion context guide 0.0.6 retrieved, GitHub authoritative. No pending GitHub write or running CI at recovery.

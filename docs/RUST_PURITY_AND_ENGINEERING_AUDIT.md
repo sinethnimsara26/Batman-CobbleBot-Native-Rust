@@ -1,5 +1,12 @@
 # Pure-Rust Implementation and Engineering Audit — Batman: The CobbleBot Caper
 
+## AUD-20261206-075 — Superseding test seed compile-type correction (runtime result pending)
+
+- Verified post-edit `src/bank_goons.rs` commit [`c5ef409c670b8294c959ab3ac6e8d54647c2fea2`](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/commit/c5ef409c670b8294c959ab3ac6e8d54647c2fea2) changes ONLY seeded test range `1..=64_u32` to `1..=64_u64`, matching existing `GoonRng::new(u64)`. Source retreat production helper and behavior from AUD-074 remain byte-identical; no unsafe, new dependency, FFI, CI workflow or asset changes. Static type fix PASS in scope, Rust compile UNVERIFIED pending Windows.
+- Old normal run47643995470 on first test draft was AUTO-CANCELLED during asset bake when corrected code pushed; no Rust test result. Latest corrected run47644357334 job146065847619 started at `c5ef409c670b8294c959ab3ac6e8d54647c2fea2` and IN_PROGRESS. This docs-only [skip ci] checkpoint does not start a new QA job. Older run47102474421 remains latest successful runtime tested code0ed2db1/176.
+- Rust purity for source change remains STATIC PASS; engineering verdict IMPLEMENTED-UNVERIFIED for corrected SHA, source branch fidelity PARTIALLY VERIFIED, actual combat trajectory/Flash original behavior human-unverified. NEXT inspect corrected full Windows QA (expected177 Cargo, targeted PT01, PT02/03 cadence, campaign, 1x/HQ, GUI/perf), repair any failure without weakening checks. No merge/release.
+
+
 ## AUD-20261206-074 — original Retreat exit patch: post-edit static Rust/engineering audit (Windows execution pending)
 
 - **Scope inspected:** exact remote `src/bank_goons.rs` diff from pre-batch `ab4d12cb48280a38d1d099e087c6d28111d1a7eb` to code [`7c9183cbe20073d4d5e7d5deddbd3d566663ee34`](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/commit/7c9183cbe20073d4d5e7d5deddbd3d566663ee34) (one Rust file +75/-10, includes 3840-case deterministic test). No Cargo.toml, other runtime modules, FFI, bitmap packs, SWF, automated workflow, CI test removal or deleted assets touched. All old tests preserved.
