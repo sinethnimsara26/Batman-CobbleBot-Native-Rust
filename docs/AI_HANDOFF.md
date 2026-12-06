@@ -1,5 +1,12 @@
 # AI handoff — current recovery checkpoint
 
+## 2026-12-06 — Current live QA of PT07 and screenshot-height forensic addendum
+
+- PR64 branch code+records commit [8f2b00a229164f59a635eb2c79678697a2a6f136](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/commit/8f2b00a229164f59a635eb2c79678697a2a6f136), verified remotely. GitHub [Windows run47654932930](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/47654932930) job146099065946 **IN_PROGRESS** at asset-bake step11; no Cargo results or downloadable new binary yet. Prior green run47102474421 remains release/playtest baseline. Do not launch duplicate CI.
+- Additional read-only forensic source work: the actual user-tested 60,032,512-byte PE SHA256 `e75760bd0dff05f930db48bb25ce02359e024aa8d515d2a55cab6c499cb4b562` contains Level2B `BCLVT001` pack at offset 58,251,389, 145 tiles / 1,365,904 bytes matching B27 original bake. Shaft scenery tiles at source x7800 repeat diagonal hazard panels across numerous Y bands 2400..7600; background alone cannot prove current platform height. 07:37 image's glide overlay is sourced from upper checkpoint2b_03 (see RE080), not a proof of current motor active status. Neither screenshot proves broken runtime logic vs already completed one-way ascent.
+- Next: check current run QA and first failed assertion, if any. Source/visual user complaint remains P0 OPEN; no unverified gameplay patch shipped. No merging, release, Level3A.
+
+
 ## 2026-12-06 — User-reported Level2B two stationary lifts: natural boarding QA and compile-gate repair (CI PENDING)
 
 - **Human evidence:** Two 1920x1080 user gameplay screenshots with 08:05 and 07:37 on ten-minute Level2B clock, score3115, Batman visually standing on original gray/green #1328/#1330 lift-family artwork from B23 while reporting that lifts on both approaches to the yellow chemical area do not ascend. The 07:37 shot shows original "PRESS & HOLD THE SPACE BAR TO GLIDE ACROSS PIT" overlay: source checkpoint_2b_03 near upper east shaft. This proves user frustration at actual elevator artwork, not exact dynamic state.y or active flag. An elevator may already have reached its one-way top stop; live platform state UNKNOWN without runtime trace. Do NOT declare a fully reproduced movement bug or human acceptance.

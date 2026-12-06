@@ -1,5 +1,12 @@
 # AI engineering worklog — chronological, evidence-linked
 
+## 2026-12-06 — PT07 CI observed and actual user-tested executable source-tile forensic cross-check
+
+- Verified new code/test/docs PR64 SHA `8f2b00a229164f59a635eb2c79678697a2a6f136`; automatic [Windows run47654932930](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/47654932930) started against exactly that SHA, job146099065946 at canonical SWF asset rebuild step11; no Cargo/runtime verdict yet. Do not dispatch duplicate.
+- Read-only unpacked local user-tested native PE (60032512 bytes, SHA256 e75760bd0dff05f930db48bb25ce02359e024aa8d515d2a55cab6c499cb4b562), verified embedded `BCLVT001` Level2B tiles count145 and blob size1365904 from byte58,251,389. Rasterized original tile subsets, compared yellow stripe shaft repetition x7800 y2400..7600 and screenshots. This shows hazardous backdrop repeats, so screen imagery alone cannot identify world height/dynamic motor. Glide overlay 07:37 originates at upper checkpoint2b_03, but may persist during later movement.
+- User screenshot observations documented in RE080. No gameplay code changed in this docs-only [skip ci] checkpoint; no claim to have replicated a stuck motor. Await runtime CI for QA, then address if confirmed.
+
+
 ## 2026-12-06 — Human-reported Level2B lift stall diagnostic batch; CI compiler import repair
 
 - User provided 2 direct Level2B Windows screenshots clock07:37 and08:05, Batman visually atop real original #1328/#1330 family elevator, reports neither lift in the yellow chemical-room approaches rises. Screenshot at07:37 displays checkpoint_2b_03 upper-shaft "glide across pit"; no screenshot shows native `labs_elevators` state or whether one-way motor had already stopped at limit. Source stage level2b placements 3 UP lifts: (308.95,2690.10)->0, (2863.10,3484.80)->2675, (8062.90,7197.65)->3115, x scale mirrored for third; all match canonical original manifest, no redesign justified.

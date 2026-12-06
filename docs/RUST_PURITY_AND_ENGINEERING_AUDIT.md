@@ -1,5 +1,11 @@
 # Pure-Rust Implementation and Engineering Audit — Batman: The CobbleBot Caper
 
+## AUD-20261206-077 — PT07 addendum while fresh Windows test run is still building assets
+
+- No further Rust/runtime/asset changes after code/test commit8f2b00a2. This addendum covers only recovered current CI run47654932930, source-backed read-only native-PE scenery inspection (RE080) and remaining uncertainty. **Rust implementation change audit NOT APPLICABLE to this docs-only checkpoint**; AUD-076 remains static audit of the actual earlier 2 test additions/import repair.
+- Windows job146099065946 is at original asset bake, Cargo179 expected but **UNVERIFIED**, no GUI/perf/visual/run2 human acceptance claim. Lift code unchanged and original one-way motor/asset purity preserved. QA must finish or produce a failure trace before any runtime engineering verdict changes.
+
+
 ## AUD-20261206-076 — Human lift complaint regression tests and source test import correction (runtime pending)
 
 - **Reviewed implementation:** src/bank_goons.rs test module import of existing `source_retreat_exit_choice`, src/game.rs two `#[cfg(test)]` Level2B riding regressions. No runtime game/simulation/Win32/render/asset/crate/FFI changes, no new unsafe. Original source elevator logic and one-way limits untouched; strict production Rust runtime purity **PASS (no modified production logic)**, unit-test engineering quality **STATIC PASS / EXECUTION UNVERIFIED**, source-original gameplay fidelity **UNCHANGED / user case UNVERIFIED**.

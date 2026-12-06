@@ -1,5 +1,12 @@
 # Persistent development tasks — Batman Rust port
 
+## 2026-12-06 — PT07 QA started, human lift report not resolved
+
+- **Latest test code SHA `8f2b00a229164f59a635eb2c79678697a2a6f136`.** Windows [run47654932930](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/47654932930) job146099065946 in asset bake (before Cargo); 179 Rust tests expected, two new visual-deck/free-fall regression tests. No new release artifact; last completed green is run47102474421 at code0ed2db1/176.
+- **Reason not to blindly repair:** real user's screenshot at 07:37 shows upper glide checkpoint, and east shaft yellow panels are repeatedly painted from y2400..7600 in original scenery. Both moving-start and already-reached-limit hypotheses remain. Need actual motor status or failing player-driven QA to justify change. When at upper right shaft after reaching elevator3 target, intended path is west/left through glide checkpoint; original source one-way lift stops at limit.
+- **NEXT:** inspect CI first, then determine true run-specific lift state and correct only measured failure. Don't weaken original hitBox/limit or fabricate parity.
+
+
 ## 2026-12-06 — PT07 Level2B human stationary-lift report (OPEN, BOARDING QA IMPLEMENTED-UNVERIFIED)
 
 - **P0 human report:** two screenshots, clock07:37 and08:05, Batman on real lift sprites in yellow chemical room, unable to go farther. 07:37 "glide across pit" checkpoint appears at upper shaft. Distinguish one-way lift already at original limit from failure to board at starting deck. Manual state `active/moving/y/current_platform_idx` unknown; don't pretend code QA has reproduced user's session.
