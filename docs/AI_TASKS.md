@@ -1,5 +1,13 @@
 # Persistent development tasks — Batman Rust port
 
+## 2026-12-06 — PT07 verification closeout; P0 live lift reproduction still open
+
+- **AUTOMATED-VERIFIED at exact code `8f2b00a229164f59a635eb2c79678697a2a6f136`:** Draft [PR #64](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/pull/64), branch `revive/level2-b32-e2e-qa-closeout-2026-11-14`, parent checkpoint `e6b26093e248365cb4af92019164dbd0bbe46f78`, tested code SHA `8f2b00a229164f59a635eb2c79678697a2a6f136`. Windows [run47654932930](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/47654932930) job146099065946 completed SUCCESS at that code SHA. 179 Cargo tests, both new real-board/deck-pose tests and older three-up-lift mount/carry/limit test PASS. Full campaign, Windows GUI, 15/15 historical legacy pixels, 20 HQ hashes, p95 gates all green. The previously failed E0425 import is repaired. This says **tested lifts move under those fixtures**, not that the two in the human 07:37/08:05 screenshots moved.
+- **P0 / PT07-LIVE-LIFT-TRACE — TODO (next single batch):** implement an opt-in Windows QA telemetry report recording actual Level2B lift motor state `active/moving/y/limit/dy`, sensor overlap, player/platform lock and camera/tick during natural play at both screenshot locations. Verify correct trace for fresh upward ride and source-complete stop; collect user-observed stalled state before altering any source one-way mechanics. No new source graphics, speculative reset or manual acceptance claim.
+- **P1 / PT03-RETREAT-CADENCE-CHANGE — OPEN:** direct log comparison to earlier green run47102474421: 8/16 PT03_CADENCE_SUMMARY rows changed. In Level2A initially-Attack vulnerable fixture, strikes `[4,52]` became `[4,46,90]` and health fell `80->70` (both directions, strength10). Bank initially-Stand damage timing delayed, Labs initially-Stand timing accelerated. No assert failed and invulnerability controls stay100; review against original callback/RNG evidence separately before approving balance/fidelity. Do not weaken tests or silently regress.
+- **Still blocked/manual:** physical audio on hosted runner; actual original Flash movement/shape scheduler; user-confirmed passable Level2B route; release/merges. No fresh gameplay change in this docs-only verification batch.
+
+
 ## 2026-12-06 — PT07 QA started, human lift report not resolved
 
 - **Latest test code SHA `8f2b00a229164f59a635eb2c79678697a2a6f136`.** Windows [run47654932930](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/47654932930) job146099065946 in asset bake (before Cargo); 179 Rust tests expected, two new visual-deck/free-fall regression tests. No new release artifact; last completed green is run47102474421 at code0ed2db1/176.

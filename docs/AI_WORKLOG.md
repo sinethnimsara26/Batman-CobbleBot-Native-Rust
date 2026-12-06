@@ -1,5 +1,12 @@
 # AI engineering worklog — chronological, evidence-linked
 
+## 2026-12-06 — PT07 completed Windows verification / human blocker preserved (docs-only)
+
+- Draft [PR #64](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/pull/64), branch `revive/level2-b32-e2e-qa-closeout-2026-11-14`, parent checkpoint `e6b26093e248365cb4af92019164dbd0bbe46f78`, tested code SHA `8f2b00a229164f59a635eb2c79678697a2a6f136`. Windows [run47654932930](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/47654932930) job146099065946 completed SUCCESS at that code SHA. Recovered from prior IN_PROGRESS handoff, independently read completed job steps, full decoded job log and artifact metadata. 179/179 Cargo tests (new natural falling elevator3 and visible-deck all-three-lift tests PASS), PT01 targeted1/1, GUI/native installed-copy, legacy15/15, HQ20/20, full campaign run2 reset, p95 13.7154/16.9727ms; audio endpoint absent. New EXE artifact15990044757 exists, but ZIP/PNG contents were not opened this batch. No new build dispatched.
+- Compared current job146099065946 to older green job144239507646 at decoded log record level: unchanged PT01 48 close +32 summary +40 retreat boundary +8 stationary; unchanged PT02 108+320+40+314+24 =806 rows. PT03 8 of16 summaries change; Level2A vulnerable initial Attack now 3 hits (health70) versus 2 (health80) for both facings; invincible controls unchanged. Preserve findings as possible balance/fidelity gap, not a failed compilation claim.
+- Reviewed `src/game.rs::update_labs_elevators`, two newly introduced test functions, `src/stage.rs::LabsElevatorPlacement::hits_player_at`, original-source placement/limit records RE079–080. All three UP lifts have one-way top stops; no actual user-time `active/moving/y` trace. Implementing reverse motor/reset without evidence would risk source parity. **No source edits**, no dependency/unsafe/FFI changes. RE-20261206-081, AUD-20261206-077. AGENTS.md and both mandated protocols reviewed, unchanged. Current repo docs checkpoint [skip ci], next task PT07-LIVE-LIFT-TRACE, no merge/release.
+
+
 ## 2026-12-06 — PT07 CI observed and actual user-tested executable source-tile forensic cross-check
 
 - Verified new code/test/docs PR64 SHA `8f2b00a229164f59a635eb2c79678697a2a6f136`; automatic [Windows run47654932930](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/47654932930) started against exactly that SHA, job146099065946 at canonical SWF asset rebuild step11; no Cargo/runtime verdict yet. Do not dispatch duplicate.
