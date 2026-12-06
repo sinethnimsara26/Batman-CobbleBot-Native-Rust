@@ -1652,7 +1652,7 @@ mod tests {
         for stage in [StageId::Level1B, StageId::Level2A] {
             for count in [0.0_f32, 5.0, 5.001, 6.0, 11.0] {
                 for distance in [0.0_f32, 250.0, 251.0, 300.0, 349.0, 350.0] {
-                    for seed in 1..=64_u32 {
+                    for seed in 1..=64_u64 {
                         let mut rng = GoonRng::new(seed);
                         let mut expected_rng = rng;
                         let qualifying = count > 5.0
