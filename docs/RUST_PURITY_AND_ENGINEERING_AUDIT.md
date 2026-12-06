@@ -1,5 +1,12 @@
 # Pure-Rust Implementation and Engineering Audit — Batman: The CobbleBot Caper
 
+## AUD-20261206-076 — Human lift complaint regression tests and source test import correction (runtime pending)
+
+- **Reviewed implementation:** src/bank_goons.rs test module import of existing `source_retreat_exit_choice`, src/game.rs two `#[cfg(test)]` Level2B riding regressions. No runtime game/simulation/Win32/render/asset/crate/FFI changes, no new unsafe. Original source elevator logic and one-way limits untouched; strict production Rust runtime purity **PASS (no modified production logic)**, unit-test engineering quality **STATIC PASS / EXECUTION UNVERIFIED**, source-original gameplay fidelity **UNCHANGED / user case UNVERIFIED**.
+- **Root cause of previously FAILED Windows run47644357334:** Rust E0425, explicit `use super` in src/bank_goons.rs omitted production helper referenced by newly added test. Import repair is exact; it does not prove source retreat combat runtime correct. Test addition rectifies inadequate prior assumption that teleporting Batman inside sensor is equivalent to natural fall/standing deck.
+- **Next quality gates:** new Windows CI Cargo tests 179 expected, then focused PT01/02/03, existing 1x/HQ hashes, B32 full campaign, GUI and performance, audio runner limitation separately; inspect raw logs and screenshots. Neither old green CI nor a screenshot establishes full human lift usability. If free-fall/visual-deck test fails, diagnose existing original collision geometry and runtime callback order rather than weakening tests or adding unconstrained motor hacks. No release/merge.
+
+
 ## AUD-20261206-075 — Superseding test seed compile-type correction (runtime result pending)
 
 - Verified post-edit `src/bank_goons.rs` commit [`c5ef409c670b8294c959ab3ac6e8d54647c2fea2`](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/commit/c5ef409c670b8294c959ab3ac6e8d54647c2fea2) changes ONLY seeded test range `1..=64_u32` to `1..=64_u64`, matching existing `GoonRng::new(u64)`. Source retreat production helper and behavior from AUD-074 remain byte-identical; no unsafe, new dependency, FFI, CI workflow or asset changes. Static type fix PASS in scope, Rust compile UNVERIFIED pending Windows.

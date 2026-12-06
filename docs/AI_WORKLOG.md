@@ -1,5 +1,13 @@
 # AI engineering worklog — chronological, evidence-linked
 
+## 2026-12-06 — Human-reported Level2B lift stall diagnostic batch; CI compiler import repair
+
+- User provided 2 direct Level2B Windows screenshots clock07:37 and08:05, Batman visually atop real original #1328/#1330 family elevator, reports neither lift in the yellow chemical-room approaches rises. Screenshot at07:37 displays checkpoint_2b_03 upper-shaft "glide across pit"; no screenshot shows native `labs_elevators` state or whether one-way motor had already stopped at limit. Source stage level2b placements 3 UP lifts: (308.95,2690.10)->0, (2863.10,3484.80)->2675, (8062.90,7197.65)->3115, x scale mirrored for third; all match canonical original manifest, no redesign justified.
+- Recovered PR64 branch HEAD b592b7d3, prior green run47102474421; latest run47644357334 failed during `Run sprite-pack compatibility tests` before main Cargo QA, exact E0425 at bank_goons.rs:1667/1678. Source helper exists but test module explicit import omitted. Changed ONLY test `use super` import in src/bank_goons.rs; production goon behavior unchanged.
+- Added game.rs two targeted tests: natural gravity-controlled approach from 120px above third rising deck with no preset sensor overlap, and actual visual deck surface standing test of all 3 lifts with source-correct terminal inert behavior. Existing teleported tests kept. QA pending new Windows run. No gameplay mechanics changed until failure is proven; native Rust pure.
+- Source research RE-20261206-079; engineering AUD-20261206-076. All six records considered; AGENTS/workflow/Windows protocols unchanged. NEXT inspect real full Windows output and any failures, compare prior green, human/manual acceptance still OPEN.
+
+
 ## 2026-12-06 — Caught and repaired new test seed type mismatch; GitHub CI concurrency superseded old run
 
 - Static post-write check found new 3840-case Rust test used `for seed in 1..=64_u32` while canonical `GoonRng::new` parameter is `u64`. This was an introduced compile incompatibility, so corrected only token to `1..=64_u64` in src/bank_goons.rs, code commit [`c5ef409c670b8294c959ab3ac6e8d54647c2fea2`](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/commit/c5ef409c670b8294c959ab3ac6e8d54647c2fea2) (one addition/one deletion; previous source retreat behavior unchanged). Code SHA/branch and diff verified live.

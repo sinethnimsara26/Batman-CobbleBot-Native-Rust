@@ -1200,7 +1200,7 @@ impl BankGoonSquad {
 #[cfg(test)]
 mod tests {
     use super::{
-        check_goon_edge, check_goon_wall, BankGoon, BankGoonSquad, GoonCombatEvent,
+        check_goon_edge, check_goon_wall, source_retreat_exit_choice, BankGoon, BankGoonSquad, GoonCombatEvent,
         GoonCombatSound, GoonFamily, GoonRng, GoonState, PlayerCombatContext,
         BANK_GOON_SPAWNS, GOON_A_CLIPS, GOON_B_CLIPS, GOON_LABELS, GOON_TIMELINES,
     };

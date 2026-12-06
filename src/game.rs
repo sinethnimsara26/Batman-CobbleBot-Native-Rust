@@ -5138,3 +5138,92 @@ mod continuous_e2e_and_bugfix_regression_tests {
 #[cfg(test)]
 #[path = "pt01_contact_tests.rs"]
 pub(crate) mod pt01_contact_tests;
+
+ 
+// A human-playtest regression: enter the real #1328 rising shaft from above,
+// instead of positioning Batman artificially INSIDE the sensor (older QA).
+// Level2B lifts are original one-way motors; reaching the limit deactivates one.
+#[cfg(test)]
+mod level2b_real_boarding_report_regression_tests {
+    use super::{AppScreen, Game, InputState, PLAYER_H};
+    use crate::collision::CollisionMask;
+    use crate::stage::{labs2b, StageId};
+
+    #[test]
+    fn elevator03_natural_fall_from_open_entry_mounts_rises_and_carries() {
+        let ground = CollisionMask::for_stage(StageId::Level2B);
+        let mut game = Game::new();
+        game.start_stage(StageId::Level2B);
+        game.screen = AppScreen::Playing;
+        let elev = labs2b::ELEVATORS[2];
+        let desc = StageId::Level2B.descriptor();
+        game.player.x = elev.x - desc.level_origin_game_local.x;
+        // Fall from 120px above the visible deck, with ordinary native
+        // gravity, collision and no manually set on_platform / hitBox overlap.
+        game.player.y = elev.y - 120.0 - PLAYER_H - desc.level_origin_game_local.y;
+        game.player.dy = 0.0;
+        game.player.jumping = false;
+        game.player.on_ground = false;
+        assert!(!game.on_platform);
+        assert!(!game.labs_elevators[2].moving);
+
+        let mut input = InputState::default();
+        for _ in 0..25 {
+            game.tick(&mut input, &ground);
+            if game.labs_elevators[2].moving {
+                break;
+            }
+        }
+        assert!(game.labs_elevators[2].moving, "normal falling approach must activate elevator_03");
+        assert_eq!(game.current_platform_idx, Some(2));
+        let y_after_mount = game.labs_elevators[2].y;
+        for tick in 0..10 {
+            game.tick(&mut input, &ground);
+            assert!(
+                game.on_platform && game.current_platform_idx == Some(2),
+                "human-style rising lift ride detached unexpectedly on tick {tick}"
+            );
+        }
+        assert!(
+            game.labs_elevators[2].y < y_after_mount - 95.0,
+            "elevator_03 must physically rise and carry Batman"
+        );
+    }
+
+    #[test]
+    fn visibly_standing_deck_pose_mounts_all_three_up_lifts_but_completed_lifts_stay_stopped() {
+        let ground = CollisionMask::for_stage(StageId::Level2B);
+        let desc = StageId::Level2B.descriptor();
+        let mut game = Game::new();
+        let mut input = InputState::default();
+        for (idx, &elev) in labs2b::ELEVATORS.iter().enumerate() {
+            game.start_stage(StageId::Level2B);
+            game.screen = AppScreen::Playing;
+            game.player.x = elev.x - desc.level_origin_game_local.x;
+            // Original #1328/#1330 visual deck is about 14 game px above
+            // its pivot; place Batman's 75px native collision feet on deck,
+            // not at the earlier test's 30-95px arbitrary offset.
+            game.player.y = elev.y - 14.0 - PLAYER_H - desc.level_origin_game_local.y;
+            game.player.dy = 0.0;
+            game.player.jumping = false;
+            game.player.on_ground = false;
+            game.tick(&mut input, &ground);
+            assert!(game.labs_elevators[idx].moving, "{} should engage under Batman's feet", elev.name);
+            assert_eq!(game.current_platform_idx, Some(idx));
+
+            // Source AVM1 deletes the lift's callback at its vertical limit.
+            let limit = elev.limit_y as f32;
+            game.labs_elevators[idx].y = limit;
+            game.labs_elevators[idx].dy = 0.0;
+            game.labs_elevators[idx].moving = false;
+            game.labs_elevators[idx].active = false;
+            game.on_platform = false;
+            game.current_platform_idx = None;
+            for _ in 0..4 {
+                game.tick(&mut input, &ground);
+            }
+            assert_eq!(game.labs_elevators[idx].y, limit);
+            assert!(!game.labs_elevators[idx].moving);
+        }
+    }
+}

@@ -1,5 +1,13 @@
 # Persistent development tasks — Batman Rust port
 
+## 2026-12-06 — PT07 Level2B human stationary-lift report (OPEN, BOARDING QA IMPLEMENTED-UNVERIFIED)
+
+- **P0 human report:** two screenshots, clock07:37 and08:05, Batman on real lift sprites in yellow chemical room, unable to go farther. 07:37 "glide across pit" checkpoint appears at upper shaft. Distinguish one-way lift already at original limit from failure to board at starting deck. Manual state `active/moving/y/current_platform_idx` unknown; don't pretend code QA has reproduced user's session.
+- **Known existing test gap:** prior `labs2b_three_up_elevators_mount...` and B32 campaign explicitly set player inside sensors. New regression checks natural free fall onto elevator_03, visible deck-foot mount of all 3 lifts, and valid stop at each one-way limit (original source).
+- **Build-blocker fixed in source only:** latest run47644357334 failed E0425 because `source_retreat_exit_choice` missing in test module explicit `use super`. Added import; prior Retreatment source helper unchanged. Fresh Windows QA **PENDING**, no new playtest EXE verified. Target 179 Cargo tests (176 older green + prior 1 +2 new).
+- **NEXT:** inspect Windows CI results/focus tests, diagnose any failure, then if all pass identify real-world start/end elevator positions and user movement path; don't implement arbitrary reversing/reset or source art/collision changes. Manual reproducibility remains open.
+
+
 ## 2026-12-06 — Superseding active run and QA gate
 
 - Latest code/test [`c5ef409c670b8294c959ab3ac6e8d54647c2fea2`](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/commit/c5ef409c670b8294c959ab3ac6e8d54647c2fea2): one-token `u32` -> `u64` test seed correction after source-retreat patch `7c9183c`; production behavior unchanged. First run [#47643995470](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/47643995470) automatically **CANCELLED** during asset bake because new code push superseded it; no Rust compile result from old run. Only corrected [run #47644357334](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/47644357334), job146065847619, **IN_PROGRESS** at checkpoint. Expected177 tests if it reaches Cargo. No duplicate dispatch.
