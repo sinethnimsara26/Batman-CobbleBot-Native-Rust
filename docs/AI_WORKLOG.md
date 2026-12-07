@@ -1,5 +1,10 @@
 # AI engineering worklog — chronological, evidence-linked
 
+## 2026-12-07 — PT03 Stand reference CI started
+
+- Verified [code+records commit 03a0c8325c251c612be32e1e9f1b58a004920081](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/commit/03a0c8325c251c612be32e1e9f1b58a004920081) on draft PR #64, parent754d49e; seven intended paths, additions only. [Windows run47803543370](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/47803543370) job146575472233 IN_PROGRESS, setup and checkout successful, Python asset dependency installation running when checked. No new test results. Recover this exact run (185 full/2 targeted,18 oracle/28 comparison rows expected); no duplicate dispatch or additional runtime work before closeout. Last verified runtime ef9de3a/run47786156188. Docs-only [skip ci]; P0 blocked user lift trace and hosted audio limitations remain.
+
+
 ## 2026-12-07 — PT03 Stand remainder decision oracle
 
 - Recovered PR64 HEAD 754d49eef148e67ce48fab1e1bd7da7b4d16b2fa; live compare to ef9de3a docs-only, run47786156188 SUCCESS. Downloaded original artifact16036640081, locally matched ZIP digest and inspected goonAI offsets116448–116945. Added test-only oracle and 18 mocked fixtures plus 896 native one-callback comparisons in src/bank_goons.rs; targeted Windows workflow step, no prior code/tests removed. Source model uses f64 and explicit draw order; native safety gates are measured, not overridden. Local Rust toolchain unavailable; new tests unexecuted. RE089/AUD083; next recover CI, compare new and prior rows before native integration. P0 lift trace still absent, no merge/release.

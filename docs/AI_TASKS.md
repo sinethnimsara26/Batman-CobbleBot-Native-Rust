@@ -1,5 +1,10 @@
 # Persistent development tasks — Batman Rust port
 
+## 2026-12-07 — PT03 Stand reference CI started
+
+- Verified [code+records commit 03a0c8325c251c612be32e1e9f1b58a004920081](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/commit/03a0c8325c251c612be32e1e9f1b58a004920081) on draft PR #64, parent754d49e; seven intended paths, additions only. [Windows run47803543370](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/47803543370) job146575472233 IN_PROGRESS, setup and checkout successful, Python asset dependency installation running when checked. No new test results. Recover this exact run (185 full/2 targeted,18 oracle/28 comparison rows expected); no duplicate dispatch or additional runtime work before closeout. Last verified runtime ef9de3a/run47786156188. Docs-only [skip ci]; P0 blocked user lift trace and hosted audio limitations remain.
+
+
 ## 2026-12-07 — PT03-STAND-REMAINDER (IMPLEMENTED-UNVERIFIED)
 
 - Source reference and native comparison tests added, RE089/AUD083. No gameplay change. 18 mocked AVM1 decision fixtures, 896 seeded native callbacks (28 summary rows); report decision/RNG matches and terrain availability; preserve existing safety assertions. Targeted Windows execution pending, expect185 total tests. Last verified ef9de3a/run47786156188/183 tests.
