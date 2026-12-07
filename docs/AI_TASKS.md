@@ -1,5 +1,11 @@
 # Persistent development tasks — Batman Rust port
 
+## 2026-12-07 — PT03 grouped verification complete
+
+- PT03-STAND-RNG and PT03-SIMULTANEOUS-DAMAGE **AUTOMATED-VERIFIED** at exact code ef9de3ac84eeeb494915daeb08c083f5f63fadb0, [run47786156188](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/47786156188) job146516767674 SUCCESS, 183/183 Cargo, targeted PT03 1/1 (8 cases), PT01 1/1, PT07 2/2; old visual, campaign, performance and GUI gates pass. Bank/Labs simultaneous hits do not stack in tested fixtures. All934 prior PT01/PT02 rows identical, PT03 492 phase and4 summary changes; aggregate damage unchanged. Excessive damage remains OPEN.
+- NEXT PT03-STAND-REMAINDER isolated decision oracle/tests (RE086) and explicit native plane/edge qualifications; PT02 projectile equality/competing-consumer test remains queued (RE087). Human lift TSV still absent; P0 blocked on actual trace. Latest verified diagnostic [EXE artifact16045297631](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/47786156188/artifacts/16045297631), SHA256 103c179997f286c79077034ada363b10a58da1c17959ff5954ea85dbcc60c4f8. No merge/release. RE088/AUD082.
+
+
 ## 2026-12-07 — Two source-research batches complete, runtime queue unchanged
 
 - PT03-STAND-RNG and PT03-SIMULTANEOUS-DAMAGE still IMPLEMENTED-UNVERIFIED; run47786156188/job146516767674 still at step11 after10 successful steps. Recover exact run before any further runtime edit. Last verified79160e1/181 tests.

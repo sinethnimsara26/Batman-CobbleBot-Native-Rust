@@ -1,5 +1,11 @@
 # AI engineering worklog — chronological, evidence-linked
 
+## 2026-12-07 — PT03 grouped Windows closeout
+
+- Recovered PR64 HEAD bc30b3bf9c0ab0cdf3a5f044c017976a9fbd130d; actual tested code ef9de3a, run47786156188/job146516767674 all105 steps SUCCESS, Cargo183/183, targeted PT01 1/1, PT07 2/2, PT03 simultaneous1/1 (8 rows). Compared full diagnostic logs to run47765640114:934 PT01/PT02 unchanged, 492/1536 PT03 phase and4/16 summaries changed; aggregate fixture damage unchanged. Single/two goon same-tick damage identical, eight invincible/unguarded combinations passed. Visual legacy15/HQ20, campaign reset, GUI and performance passed, audio endpoint blocked.
+- Downloaded and verified EXE16045297631, GUI16046126296 and campaign16045034282 ZIP digests; extracted sole PE60038144 bytes and matched CI SHA256 103c179997f286c79077034ada363b10a58da1c17959ff5954ea85dbcc60c4f8. GUI report build SHA verified and TSV header-only; campaign report confirms elevator3 scripted ascent552px and run2 reset. No local runtime or user trace. RE088/AUD082, docs-only checkpoint; AGENTS/protocols reviewed unchanged. Next isolated remaining Stand decision oracle/test (RE086); projectile tests queued (RE087). No merge/release.
+
+
 ## 2026-12-07 — PT03 remaining Stand decisions / PT02 projectile lifecycle investigation
 
 - Recovered PR64 HEAD 020700fc48bc2dac00e764b410eb3601cb6a9271; exact active runtime ef9de3a/run47786156188 job146516767674 still in original asset bake, ten steps PASS, no Cargo results. No duplicate CI or further unverified runtime changes. User authorized multiple batches; completed two independent research scopes.

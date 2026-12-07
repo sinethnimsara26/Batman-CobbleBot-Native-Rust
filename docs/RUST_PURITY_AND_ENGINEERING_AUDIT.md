@@ -1,5 +1,10 @@
 # Pure-Rust Implementation and Engineering Audit — Batman: The CobbleBot Caper
 
+## AUD-20261207-082 — PT03 grouped Windows verification
+
+- No implementation changes — Rust code audit not applicable to this documentation-only batch. Scoped AUD080 implementation now AUTOMATED-VERIFIED at ef9de3a/run47786156188:183/183 tests, targeted PT03 eight cases all pass, PT01/PT07, legacy15/HQ20, full campaign/GUI and performance gates pass. Verified actual downloaded EXE/GUI/campaign artifact digests; no local execution. Native purity unchanged; engineering scoped pass; original-game fidelity limited to first Stand roll ordering, not full AI scheduler, collision or damage parity. PT03 timing changed but aggregate damage unchanged; P0 actual blocked elevator trace absent, physical audio blocked. RE088. No release/merge.
+
+
 ## AUD-20261207-081 — Independent source research while Windows QA pending
 
 - No implementation changes — Rust code audit not applicable to this documentation-only batch. Reviewed current Stand decision code and projectile dispatch/lifetime, verified original AVM1 artifacts and mocked ten branch cases, RE086/087. Static source decision mapping and native discrepancies established; runtime effects, exact Flash collision/scheduler and projectile competing-hit behavior unverified. Prior implementation AUD080 still awaiting run47786156188; no new dependencies, gameplay or gate changes. AGENTS/protocols reviewed unchanged. No merge/release.
