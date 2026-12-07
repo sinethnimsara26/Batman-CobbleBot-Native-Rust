@@ -1,5 +1,10 @@
 # Persistent development tasks — Batman Rust port
 
+## 2026-12-07 — PT03 grouped Windows run started
+
+- Verified remote source+records commit [ef9de3ac84eeeb494915daeb08c083f5f63fadb0](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/commit/ef9de3ac84eeeb494915daeb08c083f5f63fadb0) at draft PR #64 HEAD, eight intended paths; actual production diff only first Stand RNG roll relocation. [Windows run47786156188](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/47786156188), job146516767674, IN_PROGRESS: setup/checkout passed, Python dependency installation running when observed. No new test verdict or EXE yet. Last verified runtime79160e1/run47765640114/181 tests. Recover this exact run (183 expected, targeted PT03 1); do not duplicate CI. P0 human lift trace remains blocked; prior diagnostic EXE unchanged. Docs-only checkpoint [skip ci].
+
+
 ## 2026-12-07 — PT03 combat evidence and guard (IMPLEMENTED-UNVERIFIED)
 
 - P0 PT07 user blocked-lift TSV absent; diagnostic code79160e1/run47765640114 remains verified; no speculative motor repair.

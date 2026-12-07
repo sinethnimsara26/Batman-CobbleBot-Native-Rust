@@ -1,5 +1,10 @@
 # AI handoff — current recovery checkpoint
 
+## 2026-12-07 — PT03 grouped Windows run started
+
+- Verified remote source+records commit [ef9de3ac84eeeb494915daeb08c083f5f63fadb0](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/commit/ef9de3ac84eeeb494915daeb08c083f5f63fadb0) at draft PR #64 HEAD, eight intended paths; actual production diff only first Stand RNG roll relocation. [Windows run47786156188](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/47786156188), job146516767674, IN_PROGRESS: setup/checkout passed, Python dependency installation running when observed. No new test verdict or EXE yet. Last verified runtime79160e1/run47765640114/181 tests. Recover this exact run (183 expected, targeted PT03 1); do not duplicate CI. P0 human lift trace remains blocked; prior diagnostic EXE unchanged. Docs-only checkpoint [skip ci].
+
+
 ## 2026-12-07 — PT03-STAND-RNG / PT03-SIMULTANEOUS-DAMAGE (IMPLEMENTED-UNVERIFIED)
 
 - Explicit multiple-batch user authorization; two independently scoped changes share one ordinary Windows run. Recovered PR #64 draft, branch `revive/level2-b32-e2e-qa-closeout-2026-11-14`, base #63 a89d262a564f8c7f8cf4a565a017b66d4b50c6d0, pre-batch HEAD 69118ef11b31f70ea171bc483985d0f39ed3b301. Last verified runtime 79160e131ab5cedd2ca3eb46d305764d69b68259, [run47765640114](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/47765640114), 181 Cargo PASS. No user lift TSV in mounted files; P0 human elevator cause remains BLOCKED; retain prior diagnostic build and request real trace, no motor changes.
