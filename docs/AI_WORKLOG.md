@@ -1,5 +1,10 @@
 # AI engineering worklog — chronological, evidence-linked
 
+## 2026-12-07 — PT07 post-push Windows run checkpoint
+
+- Verified remote code+records commit [`79160e131ab5cedd2ca3eb46d305764d69b68259`](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/commit/79160e131ab5cedd2ca3eb46d305764d69b68259) on PR #64; 10 intended paths, no old tests removed. [Windows run #47765640114](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/47765640114) job146450047494 IN_PROGRESS at step11 source asset bake; original source extraction steps4–10 passed, no Cargo or GUI results yet. Latest verified code remains8f2b00a / run47654932930 /179 tests. Recover this exact existing run, expected181 full and2 targeted, no duplicate dispatch. This docs-only checkpoint [skip ci] does not change code. Human lift cause and PT03 damage concern remain OPEN.
+
+
 ## 2026-12-07 — PT07-LIVE-LIFT-TRACE native Windows diagnostic
 
 - PT07-LIVE-LIFT-TRACE; draft PR #64, branch `revive/level2-b32-e2e-qa-closeout-2026-11-14`, parent `f3d14b69d8d923f3d603d524d0a7df3122978bfe`. Prior verified source `8f2b00a229164f59a635eb2c79678697a2a6f136` / [Windows run47654932930](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/47654932930) / 179 Cargo PASS. New code and records share one commit; recover its SHA from remote HEAD. Recovered live branch and latest completed run, reviewed six records and protocols, source evidence RE079–081 and real native game/stage/Win32 code. Earlier connector attempt exceeded per-call operation limit before branch publication; recovered unchanged remote HEAD and split tree creation into code and docs stages.
