@@ -1,5 +1,12 @@
 # Persistent development tasks — Batman Rust port
 
+## 2026-12-07 — Two source-research batches complete, runtime queue unchanged
+
+- PT03-STAND-RNG and PT03-SIMULTANEOUS-DAMAGE still IMPLEMENTED-UNVERIFIED; run47786156188/job146516767674 still at step11 after10 successful steps. Recover exact run before any further runtime edit. Last verified79160e1/181 tests.
+- PT03-STAND-REMAINDER SOURCE-MAPPED: RE086 exact branch gates, draw ordering, counter reset and reversal; 10 mocked decisions passed. Next implement isolated decision oracle with tests and explicit native plane/edge qualifications after pending run closeout.
+- PT02-PROJECTILE-LIFECYCLE SOURCE-MAPPED: RE087 newest-only helper, goon state guards, no goon-side curBat hiding, exact 500 boundary and shared snapshot hazard. Next measure equality and multi-family overlap under existing native policy; do not claim source parity or change all-shot semantics before evidence. P0 lift human trace absent, physical audio blocked. No merge/release.
+
+
 ## 2026-12-07 — PT03 grouped Windows run started
 
 - Verified remote source+records commit [ef9de3ac84eeeb494915daeb08c083f5f63fadb0](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/commit/ef9de3ac84eeeb494915daeb08c083f5f63fadb0) at draft PR #64 HEAD, eight intended paths; actual production diff only first Stand RNG roll relocation. [Windows run47786156188](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/47786156188), job146516767674, IN_PROGRESS: setup/checkout passed, Python dependency installation running when observed. No new test verdict or EXE yet. Last verified runtime79160e1/run47765640114/181 tests. Recover this exact run (183 expected, targeted PT03 1); do not duplicate CI. P0 human lift trace remains blocked; prior diagnostic EXE unchanged. Docs-only checkpoint [skip ci].

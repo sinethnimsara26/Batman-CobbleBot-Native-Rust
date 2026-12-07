@@ -1,5 +1,11 @@
 # AI engineering worklog — chronological, evidence-linked
 
+## 2026-12-07 — PT03 remaining Stand decisions / PT02 projectile lifecycle investigation
+
+- Recovered PR64 HEAD 020700fc48bc2dac00e764b410eb3601cb6a9271; exact active runtime ef9de3a/run47786156188 job146516767674 still in original asset bake, ten steps PASS, no Cargo results. No duplicate CI or further unverified runtime changes. User authorized multiple batches; completed two independent research scopes.
+- Reopened and SHA-verified PT03 source artifact16036640081, mapped Stand offsets116615–116944 and exercised independent mocked model 10/10. Downloaded PT02 helper artifact16036160956, matched ZIP digest, inspected exact return branches and goon caller; compared actual game.rs/bank_goons.rs/bank_biker.rs/labs_bird.rs/penguin.rs projectile handling. Identified strict500 boundary mismatch and possible same-shot cross-family hit duplication; no actual runtime reproduction or original consumption claim. RE086/087, AUD081. AGENTS/protocols unchanged. Next recover exact running CI, then narrow implementation/test batches; lift trace remains missing.
+
+
 ## 2026-12-07 — PT03 grouped Windows run started
 
 - Verified remote source+records commit [ef9de3ac84eeeb494915daeb08c083f5f63fadb0](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/commit/ef9de3ac84eeeb494915daeb08c083f5f63fadb0) at draft PR #64 HEAD, eight intended paths; actual production diff only first Stand RNG roll relocation. [Windows run47786156188](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/47786156188), job146516767674, IN_PROGRESS: setup/checkout passed, Python dependency installation running when observed. No new test verdict or EXE yet. Last verified runtime79160e1/run47765640114/181 tests. Recover this exact run (183 expected, targeted PT03 1); do not duplicate CI. P0 human lift trace remains blocked; prior diagnostic EXE unchanged. Docs-only checkpoint [skip ci].
