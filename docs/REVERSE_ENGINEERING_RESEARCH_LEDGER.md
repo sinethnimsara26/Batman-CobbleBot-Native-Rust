@@ -1,5 +1,11 @@
 # Reverse-Engineering Research Ledger — Batman: The CobbleBot Caper
 
+## RE-20261207-083 — PT07 native lift trace Windows evidence
+
+- [Windows run47765640114](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/47765640114) job146450047494 at code79160e131ab5cedd2ca3eb46d305764d69b68259, targeted PT07 2/2 passed. Native elevator3 source placement (#1328/#1330 family) y7197.650, limit3115: tick6 pre y7197.650/dy0/active true/moving false/overlap false/lock -1, tick7 post y7185.650/dy-12/active true/moving true/overlap true/lock2. After deliberate near-limit reposition, tick17 pre y3127, tick18 post y3115/dy-12/active true, tick19 post y3115/dy0/active false/moving false/lock -1. This confirms observed boarding and one-way termination in the native fixture, not actual Flash playback or entire human route.
+- Real GUI artifact16036678376 downloaded and digest checked, actual TSV contains exactly header, confirming file creation and no out-of-scope rows during pilot. No Level2B GUI travel tested. All 2486 prior combat diagnostic rows match run47654932930. User-specific blocked state unknown; compare real trace before deciding any motor/physics change. Source geometry/limits unchanged. No new gameplay source claims.
+
+
 ## RE-20261207-082 — PT07 local fixed-step lift observability (implementation pending Windows validation)
 
 - Source evidence RE-20261206-079–081: canonical root25 #1496, lifts #1328/#1330, hidden #1327 hitBox, elevator_01_0000 / elevator_02_2675 / elevator_03_3115 start/limit Y2690.10/0,3484.80/2675,7197.65/3115. Native `src/game.rs::update_labs_elevators` source one-way terminal stop, `src/stage.rs::LabsElevatorPlacement::hits_player_at` computes native overlap. Natural boarding tests passed on previous SHA, actual human motor status unknown; no new original SWF playback.

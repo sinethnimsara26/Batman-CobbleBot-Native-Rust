@@ -1,5 +1,11 @@
 # Pure-Rust Implementation and Engineering Audit — Batman: The CobbleBot Caper
 
+## AUD-20261207-079 — PT07 diagnostic Windows verification
+
+- No implementation changes — Rust code audit not applicable to this documentation-only batch. Existing scoped implementation AUD-20261207-078 now AUTOMATED-VERIFIED: exact source79160e1, run47765640114 completed success, 181/181 Cargo, PT07 2/2, actual GUI header-only trace confirmed from downloaded artifact, legacy15/HQ20, full campaign and performance thresholds passed; 2486 PT01/02/03 rows unchanged from last green run. No new dependencies, unsafe, FFI or motor changes. Verified downloaded EXE hash matches CI; no local Windows execution or live Level2B GUI route.
+- Native runtime purity unchanged; engineering diagnostic scope PASS; physical speaker test blocked and human lift cause still UNVERIFIED. Synchronous QA file I/O may influence real wall-clock timing, and sampled overlap is not exact callback overlap. PT03 prior damage change remains open. RE-20261207-083. No release, merge or speculative fix.
+
+
 ## AUD-20261207-078 — PT07-LIVE-LIFT-TRACE post-edit static audit
 
 - Scope: new `src/lift_trace.rs`, module declaration, read-only getter, optional Win32 logger around existing tick; workflow adds focused tests and existing GUI pilot header validation. Old motor, physics, input, original art, F5–F8, prior tests, Cargo.toml/lock and FFI untouched. Std-only File/Write and fixed-size snapshot array, no unsafe/new crate/external runtime. PURE-RUST COMPLIANCE PASS for inspected scope with existing platform/build qualifications.

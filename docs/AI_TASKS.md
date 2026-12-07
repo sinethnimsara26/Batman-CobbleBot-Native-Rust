@@ -1,5 +1,11 @@
 # Persistent development tasks — Batman Rust port
 
+## 2026-12-07 — PT07 diagnostic Windows verification complete; human lift cause OPEN
+
+- PT07-LIVE-LIFT-TRACE **AUTOMATED-VERIFIED**: exact code 79160e131ab5cedd2ca3eb46d305764d69b68259, [Windows run47765640114](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/47765640114), 181/181 Cargo, targeted PT07 2/2, real GUI opt-in header-only stage gate, legacy15/HQ20, campaign reset and performance pass. All 2486 prior PT01/02/03 rows identical. Downloaded and verified [single-EXE artifact16036189571](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/47765640114/artifacts/16036189571), PE SHA256 dc1501ea6326cae265676558a9ddfc3f85cd6f85a3a2750ceca9d7e60043a683.
+- P0 **BLOCKED ON USER TRACE**: obtain actual blocked-lift Level2B TSV via opt-in `BCB_LIFT_QA_LOG` normal play. Do not claim fixed or speculate about reset. PT03 increased Labs damage and original scheduler review remain OPEN; hosted audio remains blocked. No merge/release.
+
+
 ## 2026-12-07 — PT07 post-push Windows run checkpoint
 
 - Verified remote code+records commit [`79160e131ab5cedd2ca3eb46d305764d69b68259`](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/commit/79160e131ab5cedd2ca3eb46d305764d69b68259) on PR #64; 10 intended paths, no old tests removed. [Windows run #47765640114](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/47765640114) job146450047494 IN_PROGRESS at step11 source asset bake; original source extraction steps4–10 passed, no Cargo or GUI results yet. Latest verified code remains8f2b00a / run47654932930 /179 tests. Recover this exact existing run, expected181 full and2 targeted, no duplicate dispatch. This docs-only checkpoint [skip ci] does not change code. Human lift cause and PT03 damage concern remain OPEN.
