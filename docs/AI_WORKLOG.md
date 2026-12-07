@@ -1,5 +1,10 @@
 # AI engineering worklog — chronological, evidence-linked
 
+## 2026-12-07 — PT03 Stand remainder decision oracle
+
+- Recovered PR64 HEAD 754d49eef148e67ce48fab1e1bd7da7b4d16b2fa; live compare to ef9de3a docs-only, run47786156188 SUCCESS. Downloaded original artifact16036640081, locally matched ZIP digest and inspected goonAI offsets116448–116945. Added test-only oracle and 18 mocked fixtures plus 896 native one-callback comparisons in src/bank_goons.rs; targeted Windows workflow step, no prior code/tests removed. Source model uses f64 and explicit draw order; native safety gates are measured, not overridden. Local Rust toolchain unavailable; new tests unexecuted. RE089/AUD083; next recover CI, compare new and prior rows before native integration. P0 lift trace still absent, no merge/release.
+
+
 ## 2026-12-07 — PT03 grouped Windows closeout
 
 - Recovered PR64 HEAD bc30b3bf9c0ab0cdf3a5f044c017976a9fbd130d; actual tested code ef9de3a, run47786156188/job146516767674 all105 steps SUCCESS, Cargo183/183, targeted PT01 1/1, PT07 2/2, PT03 simultaneous1/1 (8 rows). Compared full diagnostic logs to run47765640114:934 PT01/PT02 unchanged, 492/1536 PT03 phase and4/16 summaries changed; aggregate fixture damage unchanged. Single/two goon same-tick damage identical, eight invincible/unguarded combinations passed. Visual legacy15/HQ20, campaign reset, GUI and performance passed, audio endpoint blocked.

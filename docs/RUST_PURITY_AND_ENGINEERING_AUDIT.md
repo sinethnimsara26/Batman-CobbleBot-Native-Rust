@@ -1,5 +1,10 @@
 # Pure-Rust Implementation and Engineering Audit — Batman: The CobbleBot Caper
 
+## AUD-20261207-083 — PT03 Stand source oracle static audit
+
+- Actual change appends a cfg(test) module to src/bank_goons.rs and inserts one targeted test workflow step; inverse checks recover original contents exactly. No production Rust path, old assertion, asset, dependency, unsafe or FFI change. f64 reference explicitly models finite AVM1 Number and truncation, draw consumption verified by mocked iterator assertions when executed; seeded native comparisons do not assume equality and retain terrain/plane/timer qualification. Source reference limited to Stand dispatch, not actual Flash scheduling or shape. Engineering UNVERIFIED until Windows compile/test; local cargo/rustc absent. Expected185 full/2 targeted tests,18 oracle rows/28 comparison rows. Production purity unchanged, no behavioral fix claimed. AGENTS and both protocols reviewed, unchanged. RE089. P0 lift user trace and physical audio remain blocked. No merge/release.
+
+
 ## AUD-20261207-082 — PT03 grouped Windows verification
 
 - No implementation changes — Rust code audit not applicable to this documentation-only batch. Scoped AUD080 implementation now AUTOMATED-VERIFIED at ef9de3a/run47786156188:183/183 tests, targeted PT03 eight cases all pass, PT01/PT07, legacy15/HQ20, full campaign/GUI and performance gates pass. Verified actual downloaded EXE/GUI/campaign artifact digests; no local execution. Native purity unchanged; engineering scoped pass; original-game fidelity limited to first Stand roll ordering, not full AI scheduler, collision or damage parity. PT03 timing changed but aggregate damage unchanged; P0 actual blocked elevator trace absent, physical audio blocked. RE088. No release/merge.

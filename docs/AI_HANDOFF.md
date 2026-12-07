@@ -1,5 +1,12 @@
 # AI handoff — current recovery checkpoint
 
+## 2026-12-07 — PT03-STAND-REMAINDER reference and comparison (IMPLEMENTED-UNVERIFIED)
+
+- Recovered PR #64 HEAD 754d49eef148e67ce48fab1e1bd7da7b4d16b2fa, stacked on #63 a89d262a564f8c7f8cf4a565a017b66d4b50c6d0. Live compare to tested ef9de3ac84eeeb494915daeb08c083f5f63fadb0 shows three docs-only commits/five record files; live push run47786156188 SUCCESS. Last verified 183 Cargo tests; no partial code writes.
+- RE-20261207-089 / AUD-20261207-083: test-only f64 source Stand decision oracle, 18 exact boundary/draw-order fixtures, 896 seeded native comparisons (2 stages ×2 directions ×7 cases ×32), 28 summary rows. Actual native wall/edge availability sampled; cross-floor and blocked timer remain guarded. No production behavior, old test, damage, geometry, asset or dependency edits. Added targeted Windows step. Local cargo/rustc unavailable; no new runtime verdict.
+- EXACT NEXT: recover the normal push run for the code+records commit (SHA from remote HEAD); expected185 full Cargo tests and targeted2/2,18 PT03_STAND_ORACLE and28 PT03_STAND_COMPARE rows. Compare all prior diagnostics/campaign/legacy15/HQ20/GUI/performance and fix first failure, do not weaken gates. Then use measured decisions to scope native integration preserving floor/edge/anti-oscillation and route safety; source reference is not original playback. PT02 projectile boundary/competing consumers remains queued. P0 blocked on user lift TSV, hosted audio blocked. No merge/release/Level3A.
+
+
 ## 2026-12-07 — PT03 grouped Windows verification complete
 
 - Recovered draft PR #64, branch `revive/level2-b32-e2e-qa-closeout-2026-11-14`, stacked on #63 at a89d262a564f8c7f8cf4a565a017b66d4b50c6d0, pre-closeout HEAD bc30b3bf9c0ab0cdf3a5f044c017976a9fbd130d. Compare with exact tested runtime `ef9de3ac84eeeb494915daeb08c083f5f63fadb0` shows only five record files changed. [Windows run47786156188](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/47786156188) job146516767674 COMPLETED SUCCESS, all105 listed steps successful, Cargo183/183 (8.16s), targeted PT01 1/1, PT07 2/2, PT03 simultaneous1/1. Both new tests passed. No duplicate CI or runtime edit in this verification batch.

@@ -1,5 +1,11 @@
 # Persistent development tasks — Batman Rust port
 
+## 2026-12-07 — PT03-STAND-REMAINDER (IMPLEMENTED-UNVERIFIED)
+
+- Source reference and native comparison tests added, RE089/AUD083. No gameplay change. 18 mocked AVM1 decision fixtures, 896 seeded native callbacks (28 summary rows); report decision/RNG matches and terrain availability; preserve existing safety assertions. Targeted Windows execution pending, expect185 total tests. Last verified ef9de3a/run47786156188/183 tests.
+- NEXT recover actual run and compare all existing gates and new oracle results. Only after measurements choose qualified native integration; no speculative global cooldown/strength adjustment. PT02 projectile tests queued; P0 human lift trace absent; physical audio blocked. No merge/release.
+
+
 ## 2026-12-07 — PT03 grouped verification complete
 
 - PT03-STAND-RNG and PT03-SIMULTANEOUS-DAMAGE **AUTOMATED-VERIFIED** at exact code ef9de3ac84eeeb494915daeb08c083f5f63fadb0, [run47786156188](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/47786156188) job146516767674 SUCCESS, 183/183 Cargo, targeted PT03 1/1 (8 cases), PT01 1/1, PT07 2/2; old visual, campaign, performance and GUI gates pass. Bank/Labs simultaneous hits do not stack in tested fixtures. All934 prior PT01/PT02 rows identical, PT03 492 phase and4 summary changes; aggregate damage unchanged. Excessive damage remains OPEN.
