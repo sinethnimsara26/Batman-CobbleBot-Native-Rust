@@ -7,6 +7,7 @@ use crate::game::{AppScreen,Game,InputState,FIXED_STEP,LOGICAL_H,LOGICAL_W,VK_A,
 use crate::render;
 use crate::stage::StageId;
 use crate::surface::RenderSurface;
+use crate::lift_trace::{LiftTrace,Snapshot as LiftSnapshot};
 use std::cell::RefCell;
 use std::collections::VecDeque;
 use std::ffi::c_void;
@@ -112,9 +113,9 @@ impl AudioFocusQaLog{
  }
 }
 
-struct App{qa_audio_focus:Option<AudioFocusQaLog>,fullscreen_windowed:Option<WindowedState>,fullscreen_hotkeys:FullscreenHotkeys,fullscreen_escape_consumed:bool,base_fb:RenderSurface,fb:RenderSurface,assets:Assets,audio:Audio,ground:CollisionMask,loaded_stage:StageId,game:Game,input:InputState,last:Instant,acc:f32,active:bool,intro_skip_armed:bool,qa_navigation:bool,qa_keys_were_down:[bool;4],qa_hud_next:usize,title_start_gate:TitleStartGate}
+struct App{qa_lift_trace:Option<LiftTrace<std::fs::File>>,qa_audio_focus:Option<AudioFocusQaLog>,fullscreen_windowed:Option<WindowedState>,fullscreen_hotkeys:FullscreenHotkeys,fullscreen_escape_consumed:bool,base_fb:RenderSurface,fb:RenderSurface,assets:Assets,audio:Audio,ground:CollisionMask,loaded_stage:StageId,game:Game,input:InputState,last:Instant,acc:f32,active:bool,intro_skip_armed:bool,qa_navigation:bool,qa_keys_were_down:[bool;4],qa_hud_next:usize,title_start_gate:TitleStartGate}
 impl App{
- fn new(qa_navigation:bool)->Self{Self{qa_audio_focus:AudioFocusQaLog::from_env(),fullscreen_windowed:None,fullscreen_hotkeys:FullscreenHotkeys::default(),fullscreen_escape_consumed:false,base_fb:RenderSurface::new(LOGICAL_W,LOGICAL_H),fb:RenderSurface::new(render::HQ_W,render::HQ_H),assets:Assets::load(),audio:Audio::new(),ground:CollisionMask::level1a(),loaded_stage:StageId::Level1A,game:Game::new(),input:InputState::default(),last:Instant::now(),acc:0.0,active:true,intro_skip_armed:false,qa_navigation,qa_keys_were_down:[false;4],qa_hud_next:0,title_start_gate:TitleStartGate::default()}}
+ fn new(qa_navigation:bool)->Self{Self{qa_lift_trace:LiftTrace::from_env(),qa_audio_focus:AudioFocusQaLog::from_env(),fullscreen_windowed:None,fullscreen_hotkeys:FullscreenHotkeys::default(),fullscreen_escape_consumed:false,base_fb:RenderSurface::new(LOGICAL_W,LOGICAL_H),fb:RenderSurface::new(render::HQ_W,render::HQ_H),assets:Assets::load(),audio:Audio::new(),ground:CollisionMask::level1a(),loaded_stage:StageId::Level1A,game:Game::new(),input:InputState::default(),last:Instant::now(),acc:0.0,active:true,intro_skip_armed:false,qa_navigation,qa_keys_were_down:[false;4],qa_hud_next:0,title_start_gate:TitleStartGate::default()}}
  fn sync_loaded_stage(&mut self,target:StageId){
   if self.loaded_stage!=target {
    self.ground=CollisionMask::for_stage(target);
@@ -322,7 +323,14 @@ impl App{
    self.acc+=dt;
    let mut stepped=false;
    while self.acc>=FIXED_STEP{
+     let lift_before=self.qa_lift_trace.as_ref().and_then(|_|LiftSnapshot::capture(&self.game));
      self.game.tick(&mut self.input,&self.ground);
+     if let Some(trace)=self.qa_lift_trace.as_mut(){
+       if trace.record(lift_before,LiftSnapshot::capture(&self.game)).is_err(){
+         // A local logging failure must not change or stop ordinary gameplay.
+         self.qa_lift_trace=None;
+       }
+     }
      if let Some(next_stage)=self.game.consume_pending_stage_entry(){
        self.sync_loaded_stage(next_stage);
      }else if self.game.active_stage()!=self.loaded_stage{

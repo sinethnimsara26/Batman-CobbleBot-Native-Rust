@@ -647,6 +647,11 @@ impl Game{
         if self.on_platform { self.current_platform_idx } else { None }
     }
 
+    /// Raw platform ownership for opt-in fixed-tick QA; never mutates state.
+    pub(crate) fn qa_platform_state(&self)->(bool,Option<usize>){
+        (self.on_platform,self.current_platform_idx)
+    }
+
     fn story_card_spec(card:StoryCard)->(AppScreen,u16,u16){
         match card {
             StoryCard::Escape=>(AppScreen::EscapeCard,ESCAPE_CARD_TERMINAL_FRAME,ESCAPE_CARD_TERMINAL_FRAME),

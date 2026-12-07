@@ -19,6 +19,7 @@ mod bank_biker;
 mod penguin;
 mod labs_bird;
 mod win32;
+mod lift_trace;
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();

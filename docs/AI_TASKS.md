@@ -1,5 +1,12 @@
 # Persistent development tasks — Batman Rust port
 
+## 2026-12-07 — PT07-LIVE-LIFT-TRACE IMPLEMENTED-UNVERIFIED
+
+- PT07-LIVE-LIFT-TRACE; draft PR #64, branch `revive/level2-b32-e2e-qa-closeout-2026-11-14`, parent `f3d14b69d8d923f3d603d524d0a7df3122978bfe`. Prior verified source `8f2b00a229164f59a635eb2c79678697a2a6f136` / [Windows run47654932930](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/47654932930) / 179 Cargo PASS. New code and records share one commit; recover its SHA from remote HEAD.
+- New opt-in native Windows fixed-step TSV diagnostic; 3 lifts, pre/post boundary pose, motor flags/velocity/limit, overlap/ownership, camera/clock and bounded local sampling. Two new tests, targeted Windows CI and actual GUI header-only check pending (181 total expected).
+- P0 reported lifts still OPEN; no motor patch or human route proof. Next recover new Windows run, inspect failures/sample rows, then collect real user trace with `BCB_LIFT_QA_LOG` to discriminate fresh stall vs terminal stop vs camera/route. PT03 increased damage concern remains OPEN. No merge/release.
+
+
 ## 2026-12-06 — PT07 verification closeout; P0 live lift reproduction still open
 
 - **AUTOMATED-VERIFIED at exact code `8f2b00a229164f59a635eb2c79678697a2a6f136`:** Draft [PR #64](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/pull/64), branch `revive/level2-b32-e2e-qa-closeout-2026-11-14`, parent checkpoint `e6b26093e248365cb4af92019164dbd0bbe46f78`, tested code SHA `8f2b00a229164f59a635eb2c79678697a2a6f136`. Windows [run47654932930](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/47654932930) job146099065946 completed SUCCESS at that code SHA. 179 Cargo tests, both new real-board/deck-pose tests and older three-up-lift mount/carry/limit test PASS. Full campaign, Windows GUI, 15/15 historical legacy pixels, 20 HQ hashes, p95 gates all green. The previously failed E0425 import is repaired. This says **tested lifts move under those fixtures**, not that the two in the human 07:37/08:05 screenshots moved.
