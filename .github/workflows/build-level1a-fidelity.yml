@@ -1900,6 +1900,9 @@ jobs:
       - name: Record PT07 lift-state diagnostic tests
         run: cargo test --release --locked --target x86_64-pc-windows-msvc pt07_lift_trace -- --nocapture
 
+      - name: Record PT03 simultaneous damage guard diagnostics
+        run: cargo test --release --locked --target x86_64-pc-windows-msvc pt03_simultaneous_goon_damage_is_not_stacked -- --nocapture
+
       - name: Build Level 1A fidelity slice
         run: cargo build --release --locked --target x86_64-pc-windows-msvc
 

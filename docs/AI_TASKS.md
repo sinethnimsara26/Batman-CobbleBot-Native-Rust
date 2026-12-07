@@ -1,5 +1,12 @@
 # Persistent development tasks — Batman Rust port
 
+## 2026-12-07 — PT03 combat evidence and guard (IMPLEMENTED-UNVERIFIED)
+
+- P0 PT07 user blocked-lift TSV absent; diagnostic code79160e1/run47765640114 remains verified; no speculative motor repair.
+- PT03-STAND-RNG: source offsets116448–116507 establish unconditional first two Stand draws; native roll placement corrected, boundary test updated to source and new 384-case seeded test. Remaining Stand branches/shape/callback order/strike frame unresolved. Prior Labs damage change not yet fixed or evaluated on new code.
+- PT03-SIMULTANEOUS-DAMAGE: test-only 8 scenarios (1/2 strike-frame attackers ×2 stages ×vulnerability), real Game::tick, targeted CI. Expected 183 Cargo and new targeted1; inspect all previous gates and cadence before verification. Latest verified code79160e1. RE084–085/AUD080. No merge/release.
+
+
 ## 2026-12-07 — PT07 diagnostic Windows verification complete; human lift cause OPEN
 
 - PT07-LIVE-LIFT-TRACE **AUTOMATED-VERIFIED**: exact code 79160e131ab5cedd2ca3eb46d305764d69b68259, [Windows run47765640114](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/47765640114), 181/181 Cargo, targeted PT07 2/2, real GUI opt-in header-only stage gate, legacy15/HQ20, campaign reset and performance pass. All 2486 prior PT01/02/03 rows identical. Downloaded and verified [single-EXE artifact16036189571](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/47765640114/artifacts/16036189571), PE SHA256 dc1501ea6326cae265676558a9ddfc3f85cd6f85a3a2750ceca9d7e60043a683.

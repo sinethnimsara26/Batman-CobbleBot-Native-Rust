@@ -932,3 +932,61 @@ fn pt03_damage_cadence(frames: &SpriteSet) {
     }
     assert_eq!(cases, 16);
 }
+
+// PT03: isolate the native event-application guard from enemy attack timing.
+// Two simultaneous strike-frame goons may enqueue damage from one snapshot;
+// Game must recheck invincibility when applying each event.
+#[test]
+fn pt03_simultaneous_goon_damage_is_not_stacked() {
+    for stage in [StageId::Level1B, StageId::Level2A] {
+        let ground = CollisionMask::for_stage(stage);
+        let f = fixture(stage, &ground);
+        for count in [1_usize, 2] {
+            for invincible in [false, true] {
+                let mut game = setup(stage, f, 1, "stand", GoonState::Attack, false);
+                game.player.x = f.1;
+                game.player_invincible_ticks = if invincible { 200 } else { 0 };
+                game.pickups.fill(true);
+                game.labs_health_collected = true;
+                game.shots.clear();
+                let (px, fy) = (game.player.x + game.level_origin_x(), f.2 + game.level_origin_y());
+                let strength = if stage == StageId::Level1B { 5 } else { 10 };
+                let squad = game.bank_goons.as_mut().unwrap();
+                assert!(squad.goons.len() >= count);
+                for (i, enemy) in squad.goons.iter_mut().enumerate() {
+                    enemy.active = i < count;
+                    enemy.visible = enemy.active;
+                    if enemy.active {
+                        enemy.x = px + if i == 0 { -40.0 } else { 40.0 };
+                        enemy.y = fy;
+                        enemy.dir = if i == 0 { 1 } else { -1 };
+                        enemy.set_state(GoonState::Attack);
+                        enemy.frame = 4;
+                        assert_eq!(enemy.strength, strength);
+                        assert!(enemy.health > 0);
+                    }
+                }
+                let mut input = InputState::default();
+                CAPTURE.with(|slot| assert!(slot.replace(Some(Capture::default())).is_none()));
+                game.tick(&mut input, &ground);
+                let capture = CAPTURE.with(|slot| slot.replace(None).unwrap());
+                let phase = capture.phase.expect("PT03 simultaneous fixture reached combat");
+                assert_eq!(capture.enemies.len(), count);
+                assert_eq!(phase.player.is_invincible, invincible);
+                assert!(!phase.player.is_attacking);
+                assert!(capture.enemies.iter().all(|e| e.was_active && e.before_state == GoonState::Attack));
+                for enemy in game.bank_goons.as_ref().unwrap().goons.iter().take(count) {
+                    assert_eq!(enemy.frame, 5);
+                    assert!((enemy.x - phase.player.x_game).abs() <= 82.0);
+                    assert!(phase.player.y_game >= enemy.y - 140.0 && phase.player.y_game <= enemy.y + 40.0);
+                }
+                assert_eq!(game.health, if invincible { 100 } else { 100 - strength },
+                    "simultaneous contacts must not stack damage in one game tick");
+                assert_eq!(game.player_invincible_ticks, if invincible { 199 } else { 35 });
+                assert!(game.fadeout_tick.is_none());
+                println!("PT03_SIMULTANEOUS stage={stage:?} count={count} invincible={invincible} health={} cooldown={}",
+                    game.health, game.player_invincible_ticks);
+            }
+        }
+    }
+}

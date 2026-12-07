@@ -800,11 +800,13 @@ impl BankGoon {
 
                 let desired_dir = if self.x >= player_x { -1 } else { 1 };
                 // Original Stand branch 116448..116610 increments the
-                // counter, then requires range < 100, count > 5 and
-                // Math.random() - Math.random() > 0.7. Draw only when
-                // eligible here to limit unrelated native RNG drift.
+                // counter and stores rand = random() - random() BEFORE
+                // checking range or count. Even ineligible Stand callbacks
+                // consume both draws. Other movement branches still use
+                // native policy; this is not complete Flash RNG parity.
+                let stand_roll = rng.next_f32() - rng.next_f32();
                 if range < 100.0 && same_plane && self.attack_count > 5.0
-                    && rng.next_f32() - rng.next_f32() > 0.7
+                    && stand_roll > 0.7
                 {
                     self.dir = desired_dir;
                     self.attack_count = 0.0;
@@ -1636,12 +1638,42 @@ mod tests {
             g.set_state(GoonState::Stand);
             g.attack_count = 4.0;
             let mut rng = GoonRng::new(600);
-            let original_rng = rng;
+            let mut oracle = rng;
+            let _ = oracle.next_f32();
+            let _ = oracle.next_f32();
             let (px, py) = (g.x + 60.0, g.y - 75.0);
             g.tick_noncombat(px, py, &ground, &mut rng);
             assert_eq!(g.state, GoonState::Stand);
             assert_eq!(g.attack_count, 5.0);
-            assert_eq!(rng, original_rng);
+            assert_eq!(rng, oracle, "ineligible count still consumes both source draws");
+        }
+    }
+
+    #[test]
+    fn original_stand_roll_consumed_even_when_range_or_plane_disqualifies() {
+        for stage in [StageId::Level1B, StageId::Level2A] {
+            let ground = CollisionMask::for_stage(stage);
+            for (range, y_offset, count) in [(100.0, -75.0, 5.0), (60.0, -500.0, 5.0), (60.0, -75.0, 4.0)] {
+                for seed in 1..=64_u64 {
+                    let mut g = if stage == StageId::Level1B {
+                        BankGoon::from_spawn(BANK_GOON_SPAWNS[0])
+                    } else {
+                        BankGoon::from_labs2a(crate::stage::labs2a::GOONS[0], 0)
+                    };
+                    g.set_state(GoonState::Stand);
+                    g.attack_count = count;
+                    let mut rng = GoonRng::new(seed);
+                    let mut oracle = rng;
+                    let _ = oracle.next_f32();
+                    let _ = oracle.next_f32();
+                    let (px, py) = (g.x + range, g.y + y_offset);
+                    g.tick_noncombat(px, py, &ground, &mut rng);
+                    assert_ne!(g.state, GoonState::Attack,
+                        "ineligible Stand must not attack: {stage:?} {range} {y_offset} {count}");
+                    assert_eq!(rng, oracle, "Stand callback draws before eligibility checks");
+                    assert_eq!(g.attack_count, count + 1.0);
+                }
+            }
         }
     }
 

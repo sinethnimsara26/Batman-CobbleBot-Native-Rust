@@ -1,5 +1,16 @@
 # Reverse-Engineering Research Ledger — Batman: The CobbleBot Caper
 
+## RE-20261207-084 — PT03 first Stand roll consumes two draws before eligibility
+
+- Downloaded original source artifact [16036640081](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/47765640114/artifacts/16036640081) ZIP SHA256 60c8a694ae3c4b33bcf55f9c3f285400f49b50562c481b8ab705edef6bbbd7d9, matches GitHub; original FWS SHA256 3d9e1992404313bc2e2652d46a5838160ef721e2ad559fdd7455f3c54f8ac1ed. goonAI body115409 size3947. Stand at116448–116461 increments attackCount, 116462–116507 evaluates two independent Math.random calls, subtracts, writes rand; only then 116508–116578 checks range<100, count>5 and rand>0.7. Native previously consumed two draws only when eligible; corrected first roll ordering in src/bank_goons.rs. Existing native plane and facing qualification preserved. Further original Stand movement branches (116615–116944) also have separate draws and different movement/counter decisions; not implemented here. Native RNG algorithm and full callback dispatch remain unverified.
+- Latest verified source79160e1: Labs2A vulnerable initial Attack hits at4/46/90 (health70), initial Stand16/58 (health80), both facings. Earlier Retreat change increased hits compared to run47102474421. Latest trace shows tick41 Retreat->Attack before tick46 hit, tick85 Stand->Attack before tick90 hit. This is causal native observation, not proof that correcting first Stand draws decreases damage. Keep strength5/10 and frame4/cooldown35 unchanged; compare fresh real Windows outputs before claiming improvement.
+
+## RE-20261207-085 — PT03 simultaneous damage event guard
+
+- Inspected src/game.rs::tick_stage_enemies and apply_player_damage_with_options: goons queue events from shared PlayerCombatContext, but damage application rechecks live player stun/invincibility/fade and sets cooldown35 immediately after accepted nonlethal hit. Thus simultaneous queued damage should not stack in one native tick, even though audio events may still be queued and original Flash callback order remains unproven.
+- Added test-only eight scenarios across Bank/Labs, one/two attackers, vulnerable/invincible, using same sampled floor fixture and actual Game::tick, verifies two active strike-frame goons and native reach/health/cooldown. No runtime guard edits. This isolates native simultaneous hits, not later consecutive attacks or multiple enemy-family arbitration. Windows execution pending; inspect PT03_SIMULTANEOUS targeted rows. No original Flash parity claim.
+
+
 ## RE-20261207-083 — PT07 native lift trace Windows evidence
 
 - [Windows run47765640114](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/47765640114) job146450047494 at code79160e131ab5cedd2ca3eb46d305764d69b68259, targeted PT07 2/2 passed. Native elevator3 source placement (#1328/#1330 family) y7197.650, limit3115: tick6 pre y7197.650/dy0/active true/moving false/overlap false/lock -1, tick7 post y7185.650/dy-12/active true/moving true/overlap true/lock2. After deliberate near-limit reposition, tick17 pre y3127, tick18 post y3115/dy-12/active true, tick19 post y3115/dy0/active false/moving false/lock -1. This confirms observed boarding and one-way termination in the native fixture, not actual Flash playback or entire human route.

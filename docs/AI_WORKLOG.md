@@ -1,5 +1,11 @@
 # AI engineering worklog — chronological, evidence-linked
 
+## 2026-12-07 — PT03 Stand RNG draw ordering and simultaneous-hit regression
+
+- Recovered PR64 HEAD 69118ef11b31f70ea171bc483985d0f39ed3b301, latest verified runtime79160e1/run47765640114/181 tests; user authorized multiple batches. No user blocked-lift TSV present; PT07 remains blocked on human reproduction.
+- Verified downloaded original source artifact16036640081 and inspected goonAI 116448–116578; corrected first Stand random pair placement, retained all remaining movement/attack/cooldown/geometry policy. Updated strict counter-boundary test and added 384 ineligible Stand RNG cases. Separate eight-case Game::tick simultaneous-strike regression checks current damage application guard. Targeted workflow step added; no existing tests/gates removed. RE-20261207-084/085, AUD-20261207-080. Expected183 Cargo tests, new targeted1; local Rust tools unavailable. New Windows run must be recovered and checked, particularly cadence/held-input differences. AGENTS and protocols unchanged, no release/merge.
+
+
 ## 2026-12-07 — PT07 trace verification closeout
 
 - Recovered PR64 HEAD 2e14cf33bce6845d2f578c5f61a17513175080b5, exact runtime79160e1; compare shows three docs-only paths after code. Completed run47765640114/job146450047494, read full raw logs, all 181 Cargo and targeted2 tests passed, compared 2486 PT01/02/03 rows with prior run47654932930 (identical). Actual natural-fall lift3 board and near-limit callback trace rows verified. Downloaded GUI artifact16036678376 (digest matched), inspected real TSV header-only and pilot-report build SHA; downloaded artifact16036189571 (ZIP digest matched), extracted sole 60038144-byte PE and matched CI SHA256 dc1501ea6326cae265676558a9ddfc3f85cd6f85a3a2750ceca9d7e60043a683. No local execution. No source/runtime changes; AGENTS and protocols unchanged. RE-20261207-083/AUD-20261207-079. Next user blocked-lift TSV, then evidence-based repair; no merge/release.

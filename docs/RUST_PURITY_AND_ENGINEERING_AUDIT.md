@@ -1,5 +1,10 @@
 # Pure-Rust Implementation and Engineering Audit — Batman: The CobbleBot Caper
 
+## AUD-20261207-080 — PT03 first Stand RNG ordering and simultaneous damage test static review
+
+- Actual changes limited to src/bank_goons.rs (first Stand roll before gates, existing boundary expectation corrected to source, new seeded test), src/pt01_contact_tests.rs (test-only single/two-goon fixtures), workflow (new targeted test). No new dependencies, unsafe, FFI, assets, projectile or damage rule changes. Existing strict range/count and accept/reject assertions retained; old no-draw expectation explicitly superseded by recovered original bytecode. Remaining native movement and full RNG schedule differ from original. Static native Rust compliance PASS; runtime correctness and combat timing UNVERIFIED until actual Windows test. No local cargo/rustc available. Expected183 tests; confirm all old gates, new targeted1, PT03 16 summaries/1536 rows and compare previous PT01/PT02 outputs; do not weaken tests on failure. Source fidelity limited to first Stand roll ordering; RE084/085. P0 human elevator issue remains blocked; no merge/release.
+
+
 ## AUD-20261207-079 — PT07 diagnostic Windows verification
 
 - No implementation changes — Rust code audit not applicable to this documentation-only batch. Existing scoped implementation AUD-20261207-078 now AUTOMATED-VERIFIED: exact source79160e1, run47765640114 completed success, 181/181 Cargo, PT07 2/2, actual GUI header-only trace confirmed from downloaded artifact, legacy15/HQ20, full campaign and performance thresholds passed; 2486 PT01/02/03 rows unchanged from last green run. No new dependencies, unsafe, FFI or motor changes. Verified downloaded EXE hash matches CI; no local Windows execution or live Level2B GUI route.
