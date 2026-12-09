@@ -1908,6 +1908,9 @@ jobs:
       - name: Record PT02 projectile lifetime and competing consumer diagnostics
         run: cargo test --release --locked --target x86_64-pc-windows-msvc pt02_projectile_ -- --nocapture
 
+      - name: Record PT09 matched-seed goon aggression diagnostics
+        run: cargo test --release --locked --target x86_64-pc-windows-msvc pt09_goon_aggression_comparison -- --nocapture
+
       - name: Build Level 1A fidelity slice
         run: cargo build --release --locked --target x86_64-pc-windows-msvc
 

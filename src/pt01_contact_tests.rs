@@ -990,3 +990,89 @@ fn pt03_simultaneous_goon_damage_is_not_stacked() {
         }
     }
 }
+
+// PT09 compares source-authored enemy families under matched native inputs
+// and RNG seeds. Terrain and authored placement remain stage-specific;
+// these measurements are not original Flash playback or a difficulty target.
+#[test]
+fn pt09_goon_aggression_comparison() {
+    let mut cases = 0;
+    for (stage, idx, expected_hp, expected_strength, expected_speed) in [
+        (StageId::Level1B, 1usize, 32, 5, 9.0f32),
+        (StageId::Level1B, 0usize, 32, 5, 9.0f32),
+        (StageId::Level2A, 0usize, 70, 10, 6.0f32),
+    ] {
+        let ground = CollisionMask::for_stage(stage);
+        let mut authored = Game::new();
+        authored.start_stage(stage);
+        let (ox, oy) = (authored.level_origin_x(), authored.level_origin_y());
+        let e = &authored.bank_goons.as_ref().unwrap().goons[idx];
+        assert_eq!((e.health, e.strength, e.speed), (expected_hp, expected_strength, expected_speed));
+        let x = e.x - ox;
+        let floor = (-45..=45).find_map(|dy| {
+            let floor = (e.y - oy).floor() + dy as f32;
+            (-150..=150).step_by(5).all(|dx| {
+                let xx = x + dx as f32;
+                ground.solid(xx, floor + 3.0)
+                    && !ground.solid(xx, floor - 4.0)
+                    && !ground.solid(xx, floor - 40.0)
+                    && !ground.solid(xx, floor - 75.0)
+                    && !ground.solid(xx, floor - 120.0)
+            }).then_some(floor)
+        }).expect("PT09 authored enemy requires a sampled clear corridor");
+        let f = (idx, x, floor);
+        for dir in [-1, 1] {
+            for distance in [90.0f32, 120.0, 140.0] {
+                for initial in [GoonState::Idle, GoonState::Stand] {
+                    for seed in [0x1337_BCB1_0000u64, 0x2A00_1365u64] {
+                        let mut game = setup(stage, f, dir, "stand", initial, false);
+                        game.player.x = x - dir as f32 * distance;
+                        game.pickups.fill(true);
+                        game.labs_health_collected = true;
+                        game.shots.clear();
+                        game.bank_goons.as_mut().unwrap().rng = crate::bank_goons::GoonRng::new(seed);
+                        let mut input = InputState::default();
+                        let mut first_move = None;
+                        let mut first_attack = None;
+                        let mut attack_entries = 0usize;
+                        let mut state_ticks = [0usize; 5]; // Idle, Stand, Walk, Retreat, Attack
+                        let mut travel = 0.0f32;
+                        let mut min_range = distance;
+                        for tick in 0..96usize {
+                            let e = &game.bank_goons.as_ref().unwrap().goons[idx];
+                            let (before_x, before_state) = (e.x, e.state);
+                            game.tick(&mut input, &ground);
+                            assert_eq!(game.active_stage(), stage);
+                            assert!(game.fadeout_tick.is_none());
+                            assert_eq!(game.health, 100, "PT09 invincibility isolates aggression from damage/stun");
+                            let e = &game.bank_goons.as_ref().unwrap().goons[idx];
+                            assert!(e.active && e.health == expected_hp);
+                            let step = (e.x - before_x).abs();
+                            travel += step;
+                            if step > 0.01 && first_move.is_none() { first_move = Some(tick); }
+                            if before_state != GoonState::Attack && e.state == GoonState::Attack {
+                                attack_entries += 1;
+                                if first_attack.is_none() { first_attack = Some(tick); }
+                            }
+                            min_range = min_range.min((e.x - (game.player.x + ox)).abs());
+                            match e.state {
+                                GoonState::Idle => state_ticks[0] += 1,
+                                GoonState::Stand => state_ticks[1] += 1,
+                                GoonState::Walk => state_ticks[2] += 1,
+                                GoonState::Retreat => state_ticks[3] += 1,
+                                GoonState::Attack => state_ticks[4] += 1,
+                                _ => {}
+                            }
+                        }
+                        let e = &game.bank_goons.as_ref().unwrap().goons[idx];
+                        println!("PT09_AGGRESSION stage={:?} idx={} name={} family={:?} dir={} distance={} initial={:?} seed={:016x} speed={} strength={} first_move={:?} first_attack={:?} attack_entries={} state_ticks={:?} travel={:.2} min_range={:.2}",
+                            stage, idx, e.name, e.family, dir, distance, initial, seed, e.speed,
+                            e.strength, first_move, first_attack, attack_entries, state_ticks, travel, min_range);
+                        cases += 1;
+                    }
+                }
+            }
+        }
+    }
+    assert_eq!(cases, 72);
+}
