@@ -1,5 +1,14 @@
 # Pure-Rust Implementation and Engineering Audit — Batman: The CobbleBot Caper
 
+## AUD-20261209-089 — PT02 strict500 production boundary static review
+
+- Only src/game.rs production retention changes <500 to <=500 after moving shot, preserving previous_x, speed, current player-relative x, native removal, and shared enemy logic; all stages using shared update inherit this boundary. Existing boundary diagnostic is converted into stronger source regression (equality retained and next outward update removes), same test count and output keys; no other test, asset, dependency, workflow or game policy changes. Source callback deletes onEnterFrame and relocates y2000, not native removal; finite boundary only, no full lifecycle parity. No allocation, unsafe, FFI, asset or Cargo change. Finite coordinate threshold comparison preserves NaN rejection in native retention; no claim of exact AVM1 undefined semantics. Boundary assertion intentionally strengthened from reproducing mismatch to requiring source predicate; next outward retirement checked for both retained distances. Existing competition fixture unchanged. Pure-Rust runtime unchanged; scoped engineering and original predicate IMPLEMENTED-UNVERIFIED pending Windows run. No local Rust toolchain. RE095.
+
+## AUD-20261209-088 — PT02 diagnostic verification
+
+- Prior AUD087 test-only implementation AUTOMATED-VERIFIED b35e58924e014a6cfc3ee221a1d34ff11f5bd707/[run48321531971](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/48321531971): 188/188, targeted2/2, all 107 steps, prior diagnostics unchanged, HQ20, child_exit0, render21.6227ms/scenery27.457ms/campaign31.5458ms; actual GUI/campaign/EXE ZIP hashes matched, 18 images reviewed; no local execution. Engineering scoped PASS for diagnostics, not gameplay fix. Original lifecycle/consumer parity unresolved. RE094. No implementation changes in verification itself.
+
+
 ## AUD-20261209-087 — PT02 projectile diagnostics static audit
 
 - Test-only additions in src/game.rs and one targeted CI step, no production Rust, assets, dependencies, unsafe/FFI or existing test edits. Fixtures distinguish strict source predicate from observed native retention and synthetic AI-attached eagle vs authored inert eagle. Stage competition uses actual Game::tick and separate survivor to check removal deduplication. Expected188 full/2 targeted; local Rust/Windows execution unavailable, engineering UNVERIFIED pending CI. Existing production purity unchanged; source parity not claimed. RE093. AGENTS/protocols reviewed unchanged.

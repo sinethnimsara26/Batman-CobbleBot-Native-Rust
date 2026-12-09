@@ -1,5 +1,11 @@
 # Persistent development tasks — Batman Rust port
 
+## 2026-12-09 — PT02 strict500 source boundary (IMPLEMENTED-UNVERIFIED)
+
+- Prior diagnostic AUTOMATED-VERIFIED b35e58924e014a6cfc3ee221a1d34ff11f5bd707/[run48321531971](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/48321531971): 188/188, targeted2/2, 12 boundary/6 competition, all prior rows and gates unchanged (Stand multiset). Exact 500 mismatch in four cases; competing consumers confirmed but source policy unresolved. RE094/AUD088.
+- Only src/game.rs production retention changes <500 to <=500 after moving shot, preserving previous_x, speed, current player-relative x, native removal, and shared enemy logic; all stages using shared update inherit this boundary. Existing boundary diagnostic is converted into stronger source regression (equality retained and next outward update removes), same test count and output keys; no other test, asset, dependency, workflow or game policy changes. Source callback deletes onEnterFrame and relocates y2000, not native removal; finite boundary only, no full lifecycle parity. RE095/AUD089. Next exact action: recover ordinary push CI for new HEAD, expected188 full/2 targeted; 12 boundary rows all match source predicate (only four equality rows change), retained 499/500 shots must expire on next outward update; six competition rows and all preceding diagnostics/regression/GUI/campaign/performance gates should remain unchanged, investigate first failure or changed behavior before further edits. PT07 actual user stalled-lift trace missing; PT03 excessive damage and PT02 shape/callback order, clip relocation, multi-consumer policy open; physical audio blocked. No release/merge/Level3A.
+
+
 ## 2026-12-09 — feedback tracking (docs implemented; persistent obligation)
 
 - UF-020: two mandatory new records [USER_FEEDBACK_REGISTER.md](USER_FEEDBACK_REGISTER.md), [FIX_STATUS.md](FIX_STATUS.md); 27 matching IDs. Maintain every bounded batch, even no-change journal; preserve chronology and separate evidence scopes. Original six retained. Pending PT02 diagnostic run48321531971 recover final before next runtime edit; last verified b05c2cb/run48316561334. PT07 blocked, PT03 open, PT04/05/06 scoped verified. Historical gaps retained.

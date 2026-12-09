@@ -1935,7 +1935,8 @@ impl Game{
             shot.prev_x=shot.x;
             shot.x+=shot.dir as f32*50.0;
         }
-        self.shots.retain(|shot|(shot.x-px).abs()<500.0);
+        // Original shootWeapon callback stops only beyond 500 px.
+        self.shots.retain(|shot|(shot.x-px).abs()<=500.0);
     }
 
     fn labs_camera_triggers(&self)->&'static [LabsTriggerPlacement]{
@@ -5243,8 +5244,8 @@ mod pt02_projectile_diagnostics {
     #[test]
     fn pt02_projectile_exact_lifetime_boundary() {
         // Recovered shootWeapon callback stops ONLY when abs(dx)>500.
-        // Native currently removes at equality. Record both predicates
-        // without changing the production lifecycle or claiming clip equivalence.
+        // Retain at equality; the next outward update must retire the shot.
+        // Native removal is not equivalent to original clip relocation.
         for stage in [StageId::Level1B, StageId::Level2A] {
             let mut game = Game::new();
             game.start_stage(stage);
@@ -5259,13 +5260,16 @@ mod pt02_projectile_diagnostics {
                     game.update_shots();
                     let native_retained = !game.shots.is_empty();
                     let source_callback_active = distance <= 500.0;
-                    assert_eq!(native_retained, distance < 500.0);
+                    assert_eq!(native_retained, source_callback_active);
                     if native_retained {
                         assert_eq!(game.shots[0].prev_x, initial);
                         assert_eq!(game.shots[0].x, distance * sign);
                     }
-                    assert_eq!(native_retained != source_callback_active, distance == 500.0);
                     println!("PT02_PROJECTILE_BOUNDARY stage={stage:?} dir={dir} distance={distance} native_retained={native_retained} source_callback_active={source_callback_active}");
+                    if native_retained {
+                        game.update_shots();
+                        assert!(game.shots.is_empty(), "outward shot must retire after crossing 500 px");
+                    }
                 }
             }
         }
