@@ -1,5 +1,9 @@
 # AI engineering worklog — chronological, evidence-linked
 
+## 2026-12-09 — user feedback/status governance bootstrap
+
+- User-requested docs-only during PT02 CI. Recovered PR64 HEAD 2ca440dfd43e2b17225666917bca17b42a8be5bd, base63, green b05c2cb2658af2206f1f600ef74d6611077a25af/run48316561334; current run48321531971 active at observation,99 steps successful. Reviewed live records and historical project chat context; Notion archive search/Nov12 chat (attachment missing). Seeded 27 IDs (20 UF +7 PT), report vs capture dates, scoped fixes/manual gaps and next actions. Added two docs and extended AGENTS/workflow mandatory eight-record review and journal; ID bijection checked. No runtime/test/assets/dependency/workflow YAML change or new CI. No new original-source findings; no implementation changes — Rust code audit not applicable. RE/AUD reviewed unchanged. Historical coverage bounded. Next recover actual CI; preserve P0 lift trace and earlier verified repairs. [skip ci].
+
 ## 2026-12-09 — PT02 projectile diagnostics Windows run started
 
 - Verified [code+records commit b35e58924e014a6cfc3ee221a1d34ff11f5bd707](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/commit/b35e58924e014a6cfc3ee221a1d34ff11f5bd707) on draft PR #64, parentfc2ff522099eb6d85b70f42b1f06c7e88abeb2e3, seven intended files with additions only. [Windows run48321531971](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/48321531971) job148365076716 in_progress; 2 listed steps successful, active Install Python asset dependency. No new test verdict. Recover this exact run, expected188 full/2 new targeted,12 boundary/6 competition rows. Last verified runtime b05c2cb/run48316561334/186. No duplicate dispatch or runtime edits before closeout. Docs-only [skip ci]; P0 human lift trace and physical audio still blocked.

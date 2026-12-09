@@ -80,3 +80,11 @@ Report the actual code SHA and documentation SHA separately when applicable; fin
 Read the second mandatory document: [AUTOMATED_WINDOWS_TESTING_PROTOCOL.md](AUTOMATED_WINDOWS_TESTING_PROTOCOL.md). It adds free automated Windows executable QA, screenshot/video evidence, regression comparison, and staged real-GUI testing. It **does not relax** the six-file protocol, source-original fidelity rules or Rust-native runtime requirement.
 
 **Existing priority remains the Level 1A intro/HUD/source-fidelity acceptance gate.** Automation is to reduce manual debugging, not manufacture fidelity approval. Keep draft PR #18 and issue #17 constraints. New permanent user rules belong in AGENTS.md or linked authoritative protocols, not only in chat.
+
+## 8. Mandatory user feedback and fix-status extension (2026-12-09)
+
+User-directed addition: keep all original six records and add:
+7. [USER_FEEDBACK_REGISTER.md](USER_FEEDBACK_REGISTER.md) — chronological intake, stable IDs, original date/build/source/symptom/expectation, requests, remarks, corrections, approvals and follow-up events.
+8. [FIX_STATUS.md](FIX_STATUS.md) — current evidence-backed status of every ID, fixed scope, open/blocked scope, separate human/automated/source acceptance and per-batch journal.
+
+Effective immediately all six-record recovery, synchronization, checkpoint and reporting obligations include these two records (eight total). Stage 1 read both and record new substantive intake; Stage 2 select from reconciled statuses, not stale complaint; Stage 5 inspect actual evidence; Stage 9 update affected rows and append journal even when unchanged, record no new intake if none; Stage 10 verify unique matching IDs, evidence/SHAs and consistency with tasks/handoff, checkpoint; Stage 11 report both. Never erase report dates or closure history; reopen only with dated evidence. Backfill missing history with provenance and uncertainty. User acceptance applies only to observed scope/build; engineering discoveries are not user complaints. No runtime edits or duplicate CI implied by intake. Follow both documents' maintenance rules. No weakening of six original records or source/Rust/QA requirements.
