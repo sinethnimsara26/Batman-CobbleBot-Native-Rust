@@ -5,7 +5,7 @@ Snapshot 2026-12-09 (Asia/Colombo). Canonical intake: [USER_FEEDBACK_REGISTER.md
 ## Build boundary
 - Draft [PR64](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/pull/64), branch revive/level2-b32-e2e-qa-closeout-2026-11-14, base #63 a89d262a564f8c7f8cf4a565a017b66d4b50c6d0.
 - Last verified runtime c3841b026333be21ff3b0b82c95e39a12b76abd7, [run48337967264](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/48337967264), 190/190,107 steps,HQ20. [EXE artifact16303227278](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/48337967264/artifacts/16303227278), PE SHA256 ac996ce9e22fdb4ffa9b3b3a2fb967c167eb8f257692c24e26da21af83987ef0; delivered standalone.
-- New PT07 gap-only shaft clearance repair in this code+records commit, exact SHA from remote HEAD; Windows pending.
+- PT07 shaft clearance code 363fc428259c5095068911cf9e7d7a84d98da63a, [run48342810383](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/48342810383) SUCCESS at job level; detailed logs/artifacts not re-inspected. New PT04/PT08 meter candidate code+records HEAD pending ordinary Windows QA. User completed mission on unspecified recent PE.
 
 ## Disposition rules
 OPEN = unresolved; PARTIAL = concrete progress, symptom not fully addressed; IMPLEMENTED-UNVERIFIED = code exists, gate pending; AUTO-VERIFIED (scoped) = specific behavior passed linked automated evidence, not human or original parity; USER-OBSERVED = specific observed fact; USER-ACCEPTED (limited) = explicit approval of identified scope/build; BLOCKED = named missing dependency; REOPENED/REGRESSION = new dated contrary evidence; ACTIVE POLICY = ongoing instruction. Keep all rows including verified ones. Never promote a diagnostic pass to gameplay repair. Evidence run IDs below cross-reference exact tested code, run links and test names in existing six records; use exact SHA/run for any new closure.
@@ -29,7 +29,7 @@ OPEN = unresolved; PARTIAL = concrete progress, symptom not fully addressed; IMP
 | PT-01 | PARTIAL | 16 old close-crossing witnesses repaired; 48 matched controls zero live crossings. Latest PT01 rows unchanged run48316561334. | Original shape/callback order, broader encounters and human retest open. |
 | PT-02 | PARTIAL / strict500 AUTO-VERIFIED (scoped) | run48328335643 188/188, all12 exact boundary cases match source, all six competing consumers and old diagnostics unchanged. | Exact shape, clip/callback lifecycle and cross-family consumption remain open; no human retest. |
 | PT-03 | OPEN / PARTIAL REPAIRS | Source-backed proximity/retreat/Stand and no stacked same-tick damage in tested goons. Latest Bank Stand/Attack health90/85; Labs80/70, invincible100; cadence unchanged. | Damage complaint not solved. Original scheduler/shape unresolved; no speculative strength/global cooldown changes. |
-| PT-04 | AUTO-VERIFIED (scoped) | First invisible death frame meter hidden both modes; run45838507326/47102474421 and later full suite. | Individual human confirmation absent; don't redo without regression. |
+| PT-04 | REOPENED / IMPLEMENTED-UNVERIFIED | Prior scoped tests run45838507326/47102474421; user reports lingering 2026-12-09 22:31. New guard hides at zero HP/Die/inactive, all death frames tested in code. | Windows and human confirmation pending; deliberately hides on defeat before disappearance. |
 | PT-05 | AUTO-VERIFIED (scoped) | Static right lava-room podium top y3627/floor3839, rise212 vs stock198; local -48 impulse only x7380..7694/feet y3833..3840. Landing/scope tests run45838507326/47102474421. | Human comfort unconfirmed; separate from PT07 lifts. No global jump/geometry change. |
 | PT-06 | AUTO-VERIFIED + USER-OBSERVED (limited) | 600s/15000 simulation ticks, 10:00 both modes, exact expiry/reset/tutorial checks run45838507326/47102474421. Dec6 screenshots show 08:05/07:37. | Deliberate playtest deviation; retain until explicitly changed. |
 | UF-015 | ACTIVE GUARD | Older issues separately retained. | Not a new individual reproduction or evidence later fixes regressed. |
@@ -41,10 +41,14 @@ OPEN = unresolved; PARTIAL = concrete progress, symptom not fully addressed; IMP
 | UF-020 | IMPLEMENTED (DOCS) | Register + status, AGENTS/protocol extension. | Verify remote commit; future agents enforce every batch. |
 | UF-021 | ACTIVE SCOPED MULTI-BATCH AUTH | User requests consecutive batches until current issues fixed and playable standalone EXE built. | Pending strict500 CI; prioritize PT07 and PT03 after gate, no claim of human acceptance. |
 
+| PT-08 | IMPLEMENTED-UNVERIFIED | Compact 88x10 charcoal/crimson meter, no outer glow; native styling candidate. | Both render modes and actual screenshots; user aesthetic review. |
+| PT-09 | OPEN / INVESTIGATE | Direct user relative-aggression observation; original parity unknown. | Compare first vs indoor goon source variants and matched runtime cadence before tuning. |
+| UF-022 | USER-OBSERVED (limited) | User completed mission, generally alright; remaining complaints explicit. | Exact tested PE and exact route unknown; no global closure. |
+
 ## Priorities and protected repairs
 - UF-021: prioritize actual playability; current scoped lift repair verified, follow-up shaft clearance implementation pending. Latest single EXE delivered. No claim of full unassisted playthrough.
-- P0 PT-07: lower approach boarding auto-verified, central shaft qualifier implemented-unverified. Human upper exit/route remains open. PT04/05/06 prior repairs protected.
-- Next runnable task: recover PT07 normal Windows run for shaft clearance, inspect three end rows and seven guards; then upper exit and PT03.
+- P0 PT-07: lower approach boarding auto-verified, central shaft qualifier implemented-unverified. Human upper exit/route remains open. PT05/06 prior repairs protected; PT04 reopened.
+- Next runnable task: recover new PT04/PT08 Windows run and inspect full gates, meter tests/visuals, and previous PT07 end rows; then PT09 source/cadence investigation. Retain PT03 and lift follow-up without blanket closure.
 - PT-03 excessive damage and PT01/02 shape/timing remain open. Prior 2A HUD and physical audio remain tracked. No merge/release/Level3A or force-push without authorization.
 
 ## Batch journal (append every bounded batch, even no changes)
@@ -59,5 +63,7 @@ OPEN = unresolved; PARTIAL = concrete progress, symptom not fully addressed; IMP
 | 2026-12-09 / strict500 closeout + PT07 grounded entry | UF-021 repeated | PT02 strict500 → scoped auto-verified; PT07 P0 → localized candidate implemented-unverified | a349edd/run48328335643 SUCCESS 188/188; new code+records HEAD pending normal Windows CI | PT07 runtime, human trace/full route; PT03 damage remains open |
 
 | 2026-12-09 / PT07 boarding closeout + shaft entry | UF-021, UF-018 | PT07 scoped boarding verified; new gap-only shaft clearance implemented-unverified; actual EXE delivered | c3841b0/run48337967264 SUCCESS 190/190; new HEAD pending Windows | actual human route, new complete ride fixture, PT03 damage open |
+
+| 2026-12-09 22:31 / PT04+PT08 meter candidate | PT04 recurrence, PT08, PT09, UF022 | PT04 reopened then implemented-unverified; PT08 candidate; PT09 open; mission completion limited human evidence | 363fc428259c5095068911cf9e7d7a84d98da63a/[run48342810383](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/48342810383) SUCCESS job status; new HEAD pending Windows | New meter visual/runtime and indoor aggression investigation; no blanket route acceptance |
 
 Each batch refresh snapshot/build boundary; update affected rows only on evidence; append journal with intake IDs or none, old→new or reviewed/no change, exact code/run/test evidence or N/A. Maintain unique matching IDs across both files, no orphaned rows. Preserve earlier closure evidence when reopened; append new report event. Check handoff/tasks agree, verify remote commit; interrupted work recovers live state and reconciles first. Mandatory for verification-only and docs-only batches too.

@@ -1106,108 +1106,43 @@ fn blend_rect_argb(fb:&mut RenderSurface,x:i32,y:i32,w:i32,h:i32,argb:u32){
     }
 }
 
-/// Draws a thick, glowing, label-free Penguin boss health meter directly above his head during Level 1C.
-fn draw_penguin_boss_health_bar(fb:&mut RenderSurface,game:&Game,scale:usize){
-    if game.screen!=AppScreen::Playing || game.active_stage()!=crate::stage::StageId::Level1C{
+/// Compact native-only boss meter; defeated bosses no longer have an active health HUD.
+fn draw_penguin_boss_health_bar(fb: &mut RenderSurface, game: &Game, scale: usize) {
+    if game.screen != AppScreen::Playing || game.active_stage() != crate::stage::StageId::Level1C {
         return;
     }
-    let Some(boss)=&game.penguin_boss else{return;};
-    // Source #1249 die clip has fully transparent local frames 38..39 (RE ledger).
-    // Keep the empty meter during visible death animation, but not after Penguin vanishes.
-    if !boss.active || (boss.state==crate::penguin::PenguinState::Die && boss.child_frame>=38){return;}
-    let s=scale.max(1) as i32;
-    let boss_sx=(boss.x+game.camera_x).round() as i32*s;
-    let boss_sy=(boss.y+game.camera_y).round() as i32*s;
-
-    let panel_w=116*s;
-    let panel_h=20*s;
-    if boss_sx+panel_w/2+5*s<0 || boss_sx-panel_w/2-5*s>fb.w as i32{
+    let Some(boss) = &game.penguin_boss else { return; };
+    // Retire the meter on defeat, independently of the death clip's visual timing.
+    if !boss.active || boss.health <= 0 || boss.state == crate::penguin::PenguinState::Die {
         return;
     }
-    let panel_x=boss_sx-panel_w/2;
-    let max_panel_y=(fb.h as i32-panel_h-4*s).max(4*s);
-    let panel_y=(boss_sy-82*s).clamp(4*s,max_panel_y);
-
-    let bar_x=panel_x+3*s;
-    let bar_y=panel_y+3*s;
-    let bar_w=panel_w-6*s;
-    let bar_h=14*s;
-    let inner_x=bar_x+s;
-    let inner_y=bar_y+s;
-    let inner_w=bar_w-2*s;
-    let inner_h=12*s;
-
-    let max_hp=boss.max_health.max(1);
-    let hp=boss.health.clamp(0,max_hp);
-    let fill_w=if hp>0{
-        (((inner_w as f32)*(hp as f32)/(max_hp as f32)).round() as i32).clamp(s,inner_w)
-    }else{
-        0
-    };
-
-    // Multi-pass radiant outer halo around the active fill span before drawing the steel frame.
-    if fill_w>0{
-        let glow_w=((inner_x+fill_w+4*s)-panel_x).min(panel_w);
-        blend_rect_argb(fb,panel_x-5*s,panel_y-5*s,glow_w+10*s,panel_h+10*s,0x1e_ff3314);
-        blend_rect_argb(fb,panel_x-3*s,panel_y-3*s,glow_w+6*s,panel_h+6*s,0x32_ff481e);
-        blend_rect_argb(fb,panel_x-2*s,panel_y-2*s,glow_w+4*s,panel_h+4*s,0x4a_ff6628);
-        blend_rect_argb(fb,panel_x-s,panel_y-s,glow_w+2*s,panel_h+2*s,0x64_ff8838);
+    let s = scale.max(1) as i32;
+    let boss_sx = (boss.x + game.camera_x).round() as i32 * s;
+    let boss_sy = (boss.y + game.camera_y).round() as i32 * s;
+    let w = 88 * s;
+    let h = 10 * s;
+    if boss_sx + w / 2 < 0 || boss_sx - w / 2 >= fb.w as i32 {
+        return;
     }
+    let x = boss_sx - w / 2;
+    let y = (boss_sy - 76 * s).clamp(4 * s, (fb.h as i32 - h - 4 * s).max(4 * s));
+    let inner_w = w - 4 * s;
+    let hp = boss.health.min(boss.max_health.max(1));
+    let fill = (((inner_w as f32) * hp as f32 / boss.max_health.max(1) as f32).round() as i32).clamp(s, inner_w);
 
-    // Beveled dark-steel housing matching HUD casing.
-    blend_rect_argb(fb,panel_x,panel_y,panel_w,panel_h,0xe8_10141c);
-    blend_rect_argb(fb,panel_x,panel_y,panel_w,s,0xff_07090d);
-    blend_rect_argb(fb,panel_x,panel_y+panel_h-s,panel_w,s,0xff_07090d);
-    blend_rect_argb(fb,panel_x,panel_y,s,panel_h,0xff_07090d);
-    blend_rect_argb(fb,panel_x+panel_w-s,panel_y,s,panel_h,0xff_07090d);
-    blend_rect_argb(fb,panel_x+s,panel_y+s,panel_w-2*s,s,0xff_708299);
-    blend_rect_argb(fb,panel_x+s,panel_y+s,s,panel_h-2*s,0xff_708299);
-    blend_rect_argb(fb,panel_x+s,panel_y+panel_h-2*s,panel_w-2*s,s,0xff_28303d);
-    blend_rect_argb(fb,panel_x+panel_w-2*s,panel_y+2*s,s,panel_h-4*s,0xff_28303d);
-
-    // Inner ember halo around the active bar frame + recessed dark track.
-    if fill_w>0{
-        blend_rect_argb(fb,bar_x-s,bar_y-s,(fill_w+4*s).min(bar_w+2*s),bar_h+2*s,0x44_ff5a22);
-    }
-    blend_rect_argb(fb,bar_x,bar_y,bar_w,bar_h,0xff_0a0b0e);
-    blend_rect_argb(fb,inner_x,inner_y,inner_w,inner_h,0xff_1c0e12);
-
-    if fill_w>0{
-        // Luminous 12-row vertical core gradient preserving fiery stops + hot specular top.
-        const GRADIENT_STOPS:[u32;12]=[
-            0xff_ffe699,
-            0xff_ffb347,
-            0xff_f06434,
-            0xff_ff542b,
-            0xff_ec3b24,
-            0xff_d92622,
-            0xff_d92622,
-            0xff_c41f1d,
-            0xff_b01918,
-            0xff_9c1414,
-            0xff_7e0e10,
-            0xff_5c0a0d,
-        ];
-        for (i,&color) in GRADIENT_STOPS.iter().enumerate(){
-            blend_rect_argb(fb,inner_x,inner_y+(i as i32)*s,fill_w,s,color);
-        }
-        // Subtle 25% segment dividers across the meter track.
-        for q in 1..4{
-            let qx=inner_x+(inner_w*q)/4;
-            blend_rect_argb(fb,qx,inner_y,s,inner_h,0x44_080a0e);
-        }
-        // Bright active tip at the current HP edge when damaged.
-        if fill_w<inner_w{
-            if fill_w>=2*s{
-                blend_rect_argb(fb,inner_x+fill_w-2*s,inner_y,s,inner_h,0xaa_fff2b2);
-            }
-            blend_rect_argb(fb,inner_x+fill_w-s,inner_y,s,inner_h,0xff_ffd24c);
-        }
-    }else{
-        for q in 1..4{
-            let qx=inner_x+(inner_w*q)/4;
-            blend_rect_argb(fb,qx,inner_y,s,inner_h,0x44_080a0e);
-        }
+    // Restrained charcoal surround, cool metallic rim, muted crimson fill.
+    // All paint is confined to the meter rectangle; no luminous outer halo.
+    blend_rect_argb(fb, x + s, y, w - 2 * s, h, 0xf0_13151d);
+    blend_rect_argb(fb, x, y + s, w, h - 2 * s, 0xff_141720);
+    blend_rect_argb(fb, x + s, y + s, w - 2 * s, s, 0xff_666775);
+    blend_rect_argb(fb, x + s, y + h - 2 * s, w - 2 * s, s, 0xff_343641);
+    blend_rect_argb(fb, x + 2 * s, y + 2 * s, inner_w, 6 * s, 0xff_291d29);
+    const FILL: [u32; 6] = [
+        0xff_dc8379, 0xff_c94f56, 0xff_b53c48,
+        0xff_b53c48, 0xff_9e303e, 0xff_792635,
+    ];
+    for (row, color) in FILL.into_iter().enumerate() {
+        blend_rect_argb(fb, x + 2 * s, y + (2 + row as i32) * s, fill, s, color);
     }
 }
 
@@ -2330,7 +2265,7 @@ mod tests{
             for y in (ly0 * scale)..=(ly1 * scale).min(fb.h.saturating_sub(1)) {
                 for x in (lx0 * scale)..=(lx1 * scale).min(fb.w.saturating_sub(1)) {
                     let rgb = fb.pixels[y * fb.w + x] & 0x00ff_ffff;
-                    if rgb == 0x00d9_2622 || rgb == 0x00f0_6434 || rgb == 0x009c_1414 {
+                    if rgb == 0x00c9_4f56 || rgb == 0x00b5_3c48 || rgb == 0x009e_303e {
                         n += 1;
                     }
                 }
@@ -2340,7 +2275,7 @@ mod tests{
 
         render(&mut fb1x, &game, &assets);
         render_high_quality(&mut scratch, &mut fbhq, &game, &assets);
-        // Overhead bar sits right above Penguin at screen x ~ 300, y ~ 234..254; old bottom 366..386 must be clear.
+        // Compact overhead bar sits near x=300, y=240..250; old bottom 366..386 must be clear.
         let bar_1x_200 = count_bar_crimson_in(&fb1x, 1, 220, 380, 225, 265);
         let bar_hq_200 = count_bar_crimson_in(&fbhq, HQ_SCALE, 220, 380, 225, 265);
         assert_eq!(count_bar_crimson_in(&fbhq, HQ_SCALE, 160, 440, 366, 386), 0, "Old fixed bottom bar must be removed");
@@ -2656,109 +2591,91 @@ mod tests{
     #[test]
     fn penguin_bar_disappears_at_first_invisible_death_frame_in_both_render_modes() {
         use super::draw_penguin_boss_health_bar;
+        use crate::penguin::PenguinState;
         let mut game = Game::new();
         game.screen = AppScreen::Playing;
         game.start_stage(crate::stage::StageId::Level1C);
-        let boss = game.penguin_boss.as_mut().unwrap();
+        let boss = game.penguin_boss.as_ref().unwrap();
         game.camera_x = 300.0 - boss.x;
         game.camera_y = 316.0 - boss.y;
-        boss.health = 0;
-        boss.state = crate::penguin::PenguinState::Die;
         for scale in [1usize, HQ_SCALE] {
             let mut visible = RenderSurface::new(LOGICAL_W * scale, LOGICAL_H * scale);
             let mut hidden = RenderSurface::new(LOGICAL_W * scale, LOGICAL_H * scale);
             let before = hidden.pixels.clone();
-            game.penguin_boss.as_mut().unwrap().child_frame = 37;
-            draw_penguin_boss_health_bar(&mut visible, &game, scale);
-            assert_ne!(visible.pixels, before, "visible death frame must retain the meter");
-            for frame in [38, 39] {
-                game.penguin_boss.as_mut().unwrap().child_frame = frame;
-                draw_penguin_boss_health_bar(&mut hidden, &game, scale);
-                assert_eq!(hidden.pixels, before, "invisible death frame {frame} must not draw the meter");
+            {
+                let boss = game.penguin_boss.as_mut().unwrap();
+                boss.active = true;
+                boss.health = 1;
+                boss.state = PenguinState::Stand;
+                boss.child_frame = 0;
             }
+            draw_penguin_boss_health_bar(&mut visible, &game, scale);
+            assert_ne!(visible.pixels, before, "one HP must still show a meter");
+            game.penguin_boss.as_mut().unwrap().health = 0;
+            draw_penguin_boss_health_bar(&mut hidden, &game, scale);
+            assert_eq!(hidden.pixels, before, "zero HP must hide before the death clip starts");
+            // Cover the complete death sequence, not just the last two frames.
+            for frame in 0..40 {
+                let boss = game.penguin_boss.as_mut().unwrap();
+                boss.health = 0;
+                boss.state = PenguinState::Die;
+                boss.child_frame = frame;
+                draw_penguin_boss_health_bar(&mut hidden, &game, scale);
+                assert_eq!(hidden.pixels, before, "no meter on death frame {frame}");
+            }
+            // Defeat state and inactive state are independent guards.
+            game.penguin_boss.as_mut().unwrap().health = 1;
+            draw_penguin_boss_health_bar(&mut hidden, &game, scale);
+            assert_eq!(hidden.pixels, before, "Die state must not draw even with stale health");
+            let boss = game.penguin_boss.as_mut().unwrap();
+            boss.state = PenguinState::Stand;
+            boss.active = false;
+            draw_penguin_boss_health_bar(&mut hidden, &game, scale);
+            assert_eq!(hidden.pixels, before, "inactive boss must not draw");
         }
     }
 
     #[test]
-    fn penguin_boss_health_bar_is_label_free_thicker_and_glowing() {
+    fn penguin_boss_health_bar_is_compact_label_free_and_restrained() {
         use super::draw_penguin_boss_health_bar;
-        use crate::stage::StageId;
-
-        let mut assets = Assets::load();
-        assets.load_stage(StageId::Level1C);
         let mut game = Game::new();
         game.screen = AppScreen::Playing;
-        game.start_stage(StageId::Level1C);
-
-        let boss_x = game.penguin_boss.as_ref().unwrap().x;
-        let boss_y = game.penguin_boss.as_ref().unwrap().y;
-        game.camera_x = 300.0 - boss_x;
-        game.camera_y = 316.0 - boss_y;
-
-        for &scale in &[1usize, HQ_SCALE] {
-            let mut fb_full = RenderSurface::new(LOGICAL_W * scale, LOGICAL_H * scale);
-            let mut fb_half = RenderSurface::new(LOGICAL_W * scale, LOGICAL_H * scale);
-            let mut fb_zero = RenderSurface::new(LOGICAL_W * scale, LOGICAL_H * scale);
-
+        game.start_stage(crate::stage::StageId::Level1C);
+        let boss = game.penguin_boss.as_ref().unwrap();
+        game.camera_x = 300.0 - boss.x;
+        game.camera_y = 316.0 - boss.y;
+        for scale in [1usize, HQ_SCALE] {
+            let mut full = RenderSurface::new(LOGICAL_W * scale, LOGICAL_H * scale);
+            let mut half = RenderSurface::new(LOGICAL_W * scale, LOGICAL_H * scale);
+            let before = full.pixels.clone();
             game.penguin_boss.as_mut().unwrap().health = 200;
-            draw_penguin_boss_health_bar(&mut fb_full, &game, scale);
-
+            draw_penguin_boss_health_bar(&mut full, &game, scale);
             game.penguin_boss.as_mut().unwrap().health = 100;
-            draw_penguin_boss_health_bar(&mut fb_half, &game, scale);
-
-            game.penguin_boss.as_mut().unwrap().health = 0;
-            draw_penguin_boss_health_bar(&mut fb_zero, &game, scale);
-
-            let panel_x = (300 - 58) * scale; // 116*s wide centered at 300*s
-            let panel_y = (316 - 82) * scale; // 234*s..254*s
-            let panel_w = 116 * scale;
-            let panel_h = 20 * scale;
-            let inner_x = panel_x + 4 * scale;
-            let inner_y = panel_y + 4 * scale;
-            let inner_w = 108 * scale;
-            let inner_h = 12 * scale;
-
-            // Label-free: row 2 of the fill (0xff_f06434) spans uniformly from the left edge without a "PENGUIN" label cutout.
-            let sample_y = inner_y + 2 * scale;
-            let left_px = fb_full.pixels[sample_y * fb_full.w + inner_x + scale] & 0x00ff_ffff;
-            assert_eq!(left_px, 0x00f0_6434, "Left of bar must be filled meter, not PENGUIN label (scale={scale})");
-
-            // Thicker 12*s inner gradient with hot specular top (0xff_ffe699) and fiery core stops.
-            let spec_px = fb_full.pixels[inner_y * fb_full.w + inner_x + scale] & 0x00ff_ffff;
-            let mid_px = fb_full.pixels[(inner_y + 5 * scale) * fb_full.w + inner_x + scale] & 0x00ff_ffff;
-            let dark_px = fb_full.pixels[(inner_y + 9 * scale) * fb_full.w + inner_x + scale] & 0x00ff_ffff;
-            assert_eq!(spec_px, 0x00ff_e699);
-            assert_eq!(mid_px, 0x00d9_2622);
-            assert_eq!(dark_px, 0x009c_1414);
-            // Verify all 12*s rows in inner_h are bright active gradient pixels.
-            let mut active_rows = 0usize;
-            for y in inner_y..(inner_y + inner_h) {
-                if (fb_full.pixels[y * fb_full.w + inner_x + scale] & 0x00ff_ffff) != 0x001c_0e12 {
-                    active_rows += 1;
+            draw_penguin_boss_health_bar(&mut half, &game, scale);
+            let x = (300 - 44) * scale;
+            let y = (316 - 76) * scale;
+            let rgb = |surface: &RenderSurface, px: usize, py: usize| {
+                surface.pixels[py * surface.w + px] & 0x00ff_ffff
+            };
+            for row in 0..6 * scale {
+                let color = [0x00dc_8379, 0x00c9_4f56, 0x00b5_3c48,
+                    0x00b5_3c48, 0x009e_303e, 0x0079_2635][row / scale];
+                for col in 0..84 * scale {
+                    assert_eq!(rgb(&full, x + 2 * scale + col, y + 2 * scale + row), color);
+                    assert_eq!(rgb(&half, x + 2 * scale + col, y + 2 * scale + row),
+                        if col < 42 * scale { color } else { 0x0029_1d29 });
                 }
             }
-            assert_eq!(active_rows, inner_h);
-
-            // 25% dividers appear at 1/4, 2/4, 3/4 of inner_w.
-            for q in 1..4 {
-                let qx = inner_x + (inner_w * q) / 4;
-                let div_px = fb_full.pixels[sample_y * fb_full.w + qx] & 0x00ff_ffff;
-                assert_ne!(div_px, 0x00f0_6434, "Missing 25% divider #{q} at scale={scale}");
+            // Explicitly reject the old glow or paint leaking outside the smaller housing.
+            for py in 0..full.h {
+                for px in 0..full.w {
+                    if px < x || px >= x + 88 * scale || py < y || py >= y + 10 * scale {
+                        assert_eq!(full.pixels[py * full.w + px], before[py * full.w + px]);
+                        assert_eq!(half.pixels[py * half.w + px], before[py * full.w + px]);
+                    }
+                }
             }
-
-            // Bright active tip (0x00ff_d24c) appears at half health.
-            let half_fill = (((inner_w as f32) * 0.5).round() as usize).clamp(scale, inner_w);
-            let tip_px = fb_half.pixels[sample_y * fb_half.w + inner_x + half_fill - scale] & 0x00ff_ffff;
-            assert_eq!(tip_px, 0x00ff_d24c, "Missing bright active tip at scale={scale}");
-
-            // Multi-pass outer glow halo outside housing when hp > 0, absent when hp == 0.
-            let halo_top = fb_full.pixels[(panel_y - 3 * scale) * fb_full.w + (300 * scale)];
-            let halo_bot = fb_full.pixels[(panel_y + panel_h + 2 * scale) * fb_full.w + (300 * scale)];
-            assert!(((halo_top >> 16) & 0xff) > 20 && ((halo_top >> 16) & 0xff) > (halo_top & 0xff));
-            assert!(((halo_bot >> 16) & 0xff) > 20 && ((halo_bot >> 16) & 0xff) > (halo_bot & 0xff));
-            assert_eq!(fb_zero.pixels[(panel_y - 3 * scale) * fb_zero.w + (300 * scale)] & 0x00ff_ffff, 0);
-            assert_eq!(fb_zero.pixels[(panel_y + panel_h + 2 * scale) * fb_zero.w + (300 * scale)] & 0x00ff_ffff, 0);
-            assert_eq!(panel_w, 116 * scale);
         }
     }
+
 }

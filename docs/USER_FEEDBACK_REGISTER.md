@@ -43,6 +43,10 @@ All entries below are paraphrases, not verbatim quotes. Sources: current project
 | UF-020 | 2026-12-09 | Permanent workflow request | Record all project feedback, requests and remarks with correct chronology; maintain current fixed/open document updated per small batch. | Current user instruction |
 | UF-021 | 2026-12-09 20:29 +05:30 | Workflow/delivery request | Frustrated by slow progress; explicitly authorizes consecutive batches until current issues are fixed and playable standalone EXE built. No acceptance of prior build. | Current project chat |
 
+| PT-08 | 2026-12-09 22:31 +05:30 | Design | Penguin overhead health meter looks ugly; redesign to blend with character and surroundings. | Current chat, exact PE unknown |
+| PT-09 | 2026-12-09 22:31 +05:30 | Bug observation / investigation | Indoor goons seem less aggressive than the first goon; user uncertain whether original game behaves that way. | Current chat, exact stages/PE unknown |
+| UF-022 | 2026-12-09 22:31 +05:30 | Positive playtest / request | Finished the mission and it went generally alright; register remaining feedback and work on it. | Current chat; not blanket acceptance |
+
 ## Follow-up events (append only)
 
 | Date | IDs | Follow-up | Evidence |
@@ -58,5 +62,8 @@ All entries below are paraphrases, not verbatim quotes. Sources: current project
 | 2026-12-09 | UF-021 | User reiterated actual consecutive repair work, objecting to earlier docs-only stop; no new symptom or acceptance. | Current project chat |
 
 | 2026-12-09 | UF-021, UF-018 | Renewed request for consecutive fixes and EXE; delivered actual c3841b0 standalone PE from successful run48337967264. No new playtest acceptance. | Current project chat |
+
+| 2026-12-09 22:31 +05:30 | PT-04 | Reopened: bar still lingers for a split second after Penguin vanishes, despite previous repair. | Direct current human playtest; exact PE unknown; no screenshot/trace. |
+| 2026-12-09 22:31 +05:30 | PT-08, PT-09, UF-022 | New aesthetic rejection, relative indoor aggression observation, and successful mission completion. | Direct current human playtest, capture date same; do not infer full acceptance. |
 
 New intake template: event date/time; next unused UF-NNN or existing ID; type; faithful report; stage/build/evidence or unknown; direct vs inherited source; task link; capture date. Keep disposition in FIX_STATUS. No placeholder rows or reused IDs.
