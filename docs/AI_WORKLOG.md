@@ -1,5 +1,9 @@
 # AI engineering worklog — chronological, evidence-linked
 
+## 2026-12-09 — PT03 Stand oracle Windows closeout
+
+- Recovered PR64 HEAD aef0926f41f1bc3ee315a1b0f3dc7a875023ef1d, base #63 a89d262a564f8c7f8cf4a565a017b66d4b50c6d0, tested 03a0c8325c251c612be32e1e9f1b58a004920081, [run47803543370](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/47803543370)/job146575472233 SUCCESS. Cargo185/185, targeted Stand2/2 and all other targeted checks passed. Eighteen oracle fixtures, 896 comparisons across28 summaries; decision256/896, RNG32/896; existing diagnostics unchanged after log timestamp/BOM normalization. Native safety gates intact. Legacy15/HQ20, campaign reset and performance pass. Verified actual EXE, GUI and campaign ZIP digests and reports; sampled six screenshots. P0 human lift and hosted audio remain blocked; no production code or duplicate CI. RE090/AUD084. AGENTS and protocols reviewed unchanged. Five record paths updated docs-only [skip ci]. Next bounded PT03-STAND-INTEGRATION preserving native guards; PT02 queued.
+
 ## 2026-12-07 — PT03 Stand reference CI started
 
 - Verified [code+records commit 03a0c8325c251c612be32e1e9f1b58a004920081](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/commit/03a0c8325c251c612be32e1e9f1b58a004920081) on draft PR #64, parent754d49e; seven intended paths, additions only. [Windows run47803543370](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/47803543370) job146575472233 IN_PROGRESS, setup and checkout successful, Python asset dependency installation running when checked. No new test results. Recover this exact run (185 full/2 targeted,18 oracle/28 comparison rows expected); no duplicate dispatch or additional runtime work before closeout. Last verified runtime ef9de3a/run47786156188. Docs-only [skip ci]; P0 blocked user lift trace and hosted audio limitations remain.

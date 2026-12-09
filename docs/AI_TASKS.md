@@ -1,5 +1,10 @@
 # Persistent development tasks — Batman Rust port
 
+## 2026-12-09 — PT03 Stand oracle AUTOMATED-VERIFIED; native decision integration next
+
+- PT03-STAND-REMAINDER reference/test scope AUTOMATED-VERIFIED at 03a0c8325c251c612be32e1e9f1b58a004920081, [Windows run47803543370](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/47803543370), 185/185 full, Stand2/2,18 oracle/28 comparison rows, prior diagnostic and campaign/legacy/HQ/GUI gates pass. RE090/AUD084. Source/native decision matches256/896; RNG32/896; deliberately protected floor/timer cases must not be counted as unqualified defects. All cadence summaries unchanged; actual damage parity OPEN.
+- NEXT PT03-STAND-INTEGRATION: narrowly source-qualify same-plane/unblocked Stand decisions and draws using existing tests/RE086/089/090, retain edge/wall/anti-oscillation/cross-floor/timer guards, test direction/count and safe/blocked cases; run ordinary Windows CI and compare full cadence/route. Do not weaken tests, change strength/cooldown or claim full Flash scheduler parity. PT02 projectile equality and competing-consumer tests queued. P0 human lift TSV BLOCKED; physical audio BLOCKED; no merge/release.
+
 ## 2026-12-07 — PT03 Stand reference CI started
 
 - Verified [code+records commit 03a0c8325c251c612be32e1e9f1b58a004920081](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/commit/03a0c8325c251c612be32e1e9f1b58a004920081) on draft PR #64, parent754d49e; seven intended paths, additions only. [Windows run47803543370](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/47803543370) job146575472233 IN_PROGRESS, setup and checkout successful, Python asset dependency installation running when checked. No new test results. Recover this exact run (185 full/2 targeted,18 oracle/28 comparison rows expected); no duplicate dispatch or additional runtime work before closeout. Last verified runtime ef9de3a/run47786156188. Docs-only [skip ci]; P0 blocked user lift trace and hosted audio limitations remain.
