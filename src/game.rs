@@ -1966,6 +1966,11 @@ impl Game{
             // Bridge only this measured feet-to-sensor gap for a fresh rising
             // motor; retain exact overlap for all airborne/descending/moving
             // cases and never rearm a completed one-way lift.
+            // The additional grounded-gap admission must occur inside the
+            // shaft, not on its outer lip: actual mask samples show solid
+            // upper wall above the earlier edge-mounted x coordinates.
+            // The central +/-140px strip has clear initial 180px ascent
+            // and terminal mid-body/feet probes in all three authored shafts.
             let grounded_entry = self.stage==StageId::Level2B
                 && !self.on_platform && self.player.on_ground && !self.player.jumping
                 && !state.moving && state.dy==0.0 && state.y==elev.y && state.y>limit
@@ -1974,6 +1979,7 @@ impl Game{
                     let gap=by0-(player_y+PLAYER_H);
                     player_x+PLAYER_W*0.5>=bx0 && player_x-PLAYER_W*0.5<=bx1
                         && gap>0.0 && gap<=16.0
+                        && (player_x-elev.x).abs()<=140.0
                 };
             if !self.on_platform{
                 if (hits || grounded_entry) && self.player.dy>=0.0{
@@ -5268,10 +5274,37 @@ mod level2b_real_boarding_report_regression_tests {
             for tick in 0..12 {
                 game.tick(&mut input,&ground);
                 assert_eq!(game.active_platform_idx(),Some(idx),"{} lost rider tick {tick}",elev.name);
+                assert!(!ground.solid(game.player.x,game.player.y+PLAYER_H*0.5),
+                    "{} carried Batman into the lower shaft wall at tick {tick}",elev.name);
             }
             let ascent = mounted_y-game.labs_elevators[idx].y;
             assert!(ascent >= 120.0,"{} failed to rise: {ascent}",elev.name);
             println!("PT07_WALK_RESULT idx={idx} gap={gap:.3} ascent={ascent:.2}");
+
+            // Complete the authored ride without reassigning the motor or
+            // avatar position. A real exit checkpoint on lift 1 may start
+            // the intended story transition before the motor reaches zero.
+            let limit = elev.limit_y as f32;
+            let budget = ((game.labs_elevators[idx].y-limit)/12.0).ceil().max(0.0) as usize + 4;
+            for tick in 0..budget {
+                if !game.labs_elevators[idx].active || (idx==0 && game.level2b_exit_reached) { break; }
+                assert_eq!(game.active_platform_idx(),Some(idx),"{} lost rider before upper arrival tick {tick}",elev.name);
+                game.tick(&mut input,&ground);
+            }
+            let motor = game.labs_elevators[idx];
+            if idx==0 && game.level2b_exit_reached {
+                assert!(game.fadeout_tick.is_some(),"authored exit must start the transition");
+                println!("PT07_WALK_END idx={idx} authored_exit=true motor_y={:.2}",motor.y);
+            } else {
+                assert_eq!(motor.y,limit,"{} did not reach its original limit",elev.name);
+                assert!(!motor.active && !motor.moving && motor.dy==0.0);
+                assert_eq!(game.active_platform_idx(),None);
+                assert!(!ground.solid(game.player.x,game.player.y+PLAYER_H*0.5),
+                    "{} upper arrival embeds Batman in solid wall",elev.name);
+                let px=game.player.x+desc.level_origin_game_local.x;
+                let py=game.player.y+desc.level_origin_game_local.y;
+                println!("PT07_WALK_END idx={idx} authored_exit=false motor_y={:.2} player=({px:.2},{py:.2})",motor.y);
+            }
         }
     }
 
@@ -5287,6 +5320,7 @@ mod level2b_real_boarding_report_regression_tests {
             ("airborne",elev.x,8.0,false,false,false,false),
             ("jumping",elev.x,8.0,true,true,false,false),
             ("outside_x",bx0-30.0,8.0,true,false,false,false),
+            ("outer_lip",elev.x+200.0,8.0,true,false,false,false),
             ("too_high",elev.x,17.0,true,false,false,false),
             ("completed",elev.x,8.0,true,false,true,false),
         ] {

@@ -4,8 +4,8 @@ Snapshot 2026-12-09 (Asia/Colombo). Canonical intake: [USER_FEEDBACK_REGISTER.md
 
 ## Build boundary
 - Draft [PR64](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/pull/64), branch revive/level2-b32-e2e-qa-closeout-2026-11-14, base #63 a89d262a564f8c7f8cf4a565a017b66d4b50c6d0.
-- Last verified runtime a349edd7fb228fce1599167ac6b7f90e469a7bd0, [run48328335643](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/48328335643), 188/188,107 steps, HQ20, campaign/reset and GUI. [EXE artifact16299186973](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/48328335643/artifacts/16299186973), PE SHA256 a017802cb1723e95d060d98b253c2a79ba5c85c92c644e366cf239e89c25baaa.
-- New PT07 grounded-entry repair in this code+records commit; retrieve exact SHA from branch HEAD and its normal push Windows run. Expected190 full/4 PT07 targeted. No new runtime verdict.
+- Last verified runtime c3841b026333be21ff3b0b82c95e39a12b76abd7, [run48337967264](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/48337967264), 190/190,107 steps,HQ20. [EXE artifact16303227278](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/48337967264/artifacts/16303227278), PE SHA256 ac996ce9e22fdb4ffa9b3b3a2fb967c167eb8f257692c24e26da21af83987ef0; delivered standalone.
+- New PT07 gap-only shaft clearance repair in this code+records commit, exact SHA from remote HEAD; Windows pending.
 
 ## Disposition rules
 OPEN = unresolved; PARTIAL = concrete progress, symptom not fully addressed; IMPLEMENTED-UNVERIFIED = code exists, gate pending; AUTO-VERIFIED (scoped) = specific behavior passed linked automated evidence, not human or original parity; USER-OBSERVED = specific observed fact; USER-ACCEPTED (limited) = explicit approval of identified scope/build; BLOCKED = named missing dependency; REOPENED/REGRESSION = new dated contrary evidence; ACTIVE POLICY = ongoing instruction. Keep all rows including verified ones. Never promote a diagnostic pass to gameplay repair. Evidence run IDs below cross-reference exact tested code, run links and test names in existing six records; use exact SHA/run for any new closure.
@@ -35,16 +35,16 @@ OPEN = unresolved; PARTIAL = concrete progress, symptom not fully addressed; IMP
 | UF-015 | ACTIVE GUARD | Older issues separately retained. | Not a new individual reproduction or evidence later fixes regressed. |
 | UF-016 | ACTIVE POLICY | Canonical Git recovery, eight-record extension. | No Codex delegation/stale-memory baseline. |
 | UF-017 | ACTIVE PREFERENCE / SCOPED AUTH | Preserve efficiency and authorization by date. | Not permanent blanket multi-batch permission. |
-| UF-018 | PARTIAL / OPEN | Scripted route and sole PE artifact16293832772 verified; PE hash in handoff. | Actual human route blocked PT07, user download-manager delivery unverified; give working copyable link when asked. |
-| PT-07 | P0 IMPLEMENTED-UNVERIFIED (partial candidate) | Actual #1484 baked mask shows lower approach floor holds feet 7.5/6.8/12.1 px above sensor on three lifts; bounded <=16px grounded fresh rising motor admission repair and two tests. | Await new Windows CI; actual user approach IDs/motor trace unknown, full route/human acceptance open; preserve one-way stop. |
+| UF-018 | PARTIAL / latest EXE DELIVERED | c3841b0/run48337967264 actual standalone PE extracted/verified and provided in chat, native route integration green. | Fully unassisted playthrough, human acceptance and remaining damage issue open. |
+| PT-07 | P0 PARTIAL / scoped boarding AUTO-VERIFIED; shaft-entry repair IMPLEMENTED-UNVERIFIED | c3841b0/run48337967264 190/190, three lower approaches rose144px, six guards. Edge activation x offsets248.5 revealed wall risk; central +/-140 qualifier and complete ride regression now implemented. | New CI pending; human route and actual upper exit navigation not verified. |
 | UF-019 | ACTIVE CONDITIONAL AUTH | Repeated at 20:13 +05:30; run48321531971 verified SUCCESS before one bounded strict500 correction. | Recover new run before further gameplay work; no blanket multi-batch authorization. |
 | UF-020 | IMPLEMENTED (DOCS) | Register + status, AGENTS/protocol extension. | Verify remote commit; future agents enforce every batch. |
 | UF-021 | ACTIVE SCOPED MULTI-BATCH AUTH | User requests consecutive batches until current issues fixed and playable standalone EXE built. | Pending strict500 CI; prioritize PT07 and PT03 after gate, no claim of human acceptance. |
 
 ## Priorities and protected repairs
-- UF-021: prioritize actual playability blockers; previous strict500 green. PT07 localized repair now implemented; recover Windows CI. Scripted campaign is not an input-only playthrough.
-- P0 PT-07: grounded approach repair implemented-unverified. PT05/04/06 prior scoped fixes retained. Actual user trace and continuous route still missing.
-- Next runnable task: recover PT07 ordinary Windows run (190 full/4 targeted expected); inspect actual route traces, regressions and EXE before further production work.
+- UF-021: prioritize actual playability; current scoped lift repair verified, follow-up shaft clearance implementation pending. Latest single EXE delivered. No claim of full unassisted playthrough.
+- P0 PT-07: lower approach boarding auto-verified, central shaft qualifier implemented-unverified. Human upper exit/route remains open. PT04/05/06 prior repairs protected.
+- Next runnable task: recover PT07 normal Windows run for shaft clearance, inspect three end rows and seven guards; then upper exit and PT03.
 - PT-03 excessive damage and PT01/02 shape/timing remain open. Prior 2A HUD and physical audio remain tracked. No merge/release/Level3A or force-push without authorization.
 
 ## Batch journal (append every bounded batch, even no changes)
@@ -57,5 +57,7 @@ OPEN = unresolved; PARTIAL = concrete progress, symptom not fully addressed; IMP
 | 2026-12-09 / UF-021 recovery | UF-021 | New scoped authorization; no gameplay status promoted; PT07 QA gap confirmed statically | a349edd / [run48328335643](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/48328335643) IN_PROGRESS | P0 route reproduction after pending CI; last verified b35e589/188; no new EXE |
 
 | 2026-12-09 / strict500 closeout + PT07 grounded entry | UF-021 repeated | PT02 strict500 → scoped auto-verified; PT07 P0 → localized candidate implemented-unverified | a349edd/run48328335643 SUCCESS 188/188; new code+records HEAD pending normal Windows CI | PT07 runtime, human trace/full route; PT03 damage remains open |
+
+| 2026-12-09 / PT07 boarding closeout + shaft entry | UF-021, UF-018 | PT07 scoped boarding verified; new gap-only shaft clearance implemented-unverified; actual EXE delivered | c3841b0/run48337967264 SUCCESS 190/190; new HEAD pending Windows | actual human route, new complete ride fixture, PT03 damage open |
 
 Each batch refresh snapshot/build boundary; update affected rows only on evidence; append journal with intake IDs or none, old→new or reviewed/no change, exact code/run/test evidence or N/A. Maintain unique matching IDs across both files, no orphaned rows. Preserve earlier closure evidence when reopened; append new report event. Check handoff/tasks agree, verify remote commit; interrupted work recovers live state and reconciles first. Mandatory for verification-only and docs-only batches too.

@@ -57,4 +57,6 @@ All entries below are paraphrases, not verbatim quotes. Sources: current project
 
 | 2026-12-09 | UF-021 | User reiterated actual consecutive repair work, objecting to earlier docs-only stop; no new symptom or acceptance. | Current project chat |
 
+| 2026-12-09 | UF-021, UF-018 | Renewed request for consecutive fixes and EXE; delivered actual c3841b0 standalone PE from successful run48337967264. No new playtest acceptance. | Current project chat |
+
 New intake template: event date/time; next unused UF-NNN or existing ID; type; faithful report; stage/build/evidence or unknown; direct vs inherited source; task link; capture date. Keep disposition in FIX_STATUS. No placeholder rows or reused IDs.
