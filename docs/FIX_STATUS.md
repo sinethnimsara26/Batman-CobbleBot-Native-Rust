@@ -4,8 +4,8 @@ Snapshot 2026-12-09 (Asia/Colombo). Canonical intake: [USER_FEEDBACK_REGISTER.md
 
 ## Build boundary
 - Draft [PR64](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/pull/64), branch revive/level2-b32-e2e-qa-closeout-2026-11-14, base #63 a89d262a564f8c7f8cf4a565a017b66d4b50c6d0.
-- Last verified runtime 0b426b5e4962ab34e1c83a61a46922361ac840db, [run48357049456](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/48357049456),190/190,107 completed steps,HQ20. [EXE artifact16311574089](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/48357049456/artifacts/16311574089), PE SHA256 9fa4db90b021d6f13aa35155e426664193f358ea51303becbf265df714346e14; verified standalone extracted.
-- PT07 full ride and new PT04/PT08 meter gates verified on 0b426b5e4962ab34e1c83a61a46922361ac840db. PT09 new matched-seed diagnostic test+workflow HEAD pending Windows; human playtest exact PE remains unknown.
+- Last verified runtime c9d21d96724847ea17e367b08dd27a7b8b13c8fd, [run48362871805](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/48362871805),191/191,108 steps,HQ20. [EXE artifact16315347286](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/48362871805/artifacts/16315347286) metadata verified nonexpired, PE bytes not independently checked; prior delivered 0b426b5 PE remains byte-verified.
+- PT04/PT08, PT07 gates remain verified; PT09 72-case diagnostic verified on c9d21d96724847ea17e367b08dd27a7b8b13c8fd. Narrow movement-counter fix code+records HEAD pending Windows.
 
 ## Disposition rules
 OPEN = unresolved; PARTIAL = concrete progress, symptom not fully addressed; IMPLEMENTED-UNVERIFIED = code exists, gate pending; AUTO-VERIFIED (scoped) = specific behavior passed linked automated evidence, not human or original parity; USER-OBSERVED = specific observed fact; USER-ACCEPTED (limited) = explicit approval of identified scope/build; BLOCKED = named missing dependency; REOPENED/REGRESSION = new dated contrary evidence; ACTIVE POLICY = ongoing instruction. Keep all rows including verified ones. Never promote a diagnostic pass to gameplay repair. Evidence run IDs below cross-reference exact tested code, run links and test names in existing six records; use exact SHA/run for any new closure.
@@ -42,13 +42,13 @@ OPEN = unresolved; PARTIAL = concrete progress, symptom not fully addressed; IMP
 | UF-021 | ACTIVE SCOPED MULTI-BATCH AUTH | User requests consecutive batches until current issues fixed and playable standalone EXE built. | Pending strict500 CI; prioritize PT07 and PT03 after gate, no claim of human acceptance. |
 
 | PT-08 | AUTO-VERIFIED (scoped) | Compact 88x10 charcoal/crimson meter/no outer glow; full/half fill pixel bounds and render tracking tests run48357049456. | Real live meter screenshot and user aesthetic acceptance pending; campaign1C sample boss offscreen. |
-| PT-09 | OPEN / diagnostic IMPLEMENTED-UNVERIFIED | Source Bank speed9 strength5 vs Labs speed6 strength10; prior native 96-tick Stand attack entries5 vs4. Matched-seed 72-case test now added, not run. | Compare summaries and actual source behavior; exact human stage unknown; no speculative tuning. |
+| PT-09 | OPEN / diagnostic AUTO-VERIFIED (scoped); counter fix IMPLEMENTED-UNVERIFIED | All72 cases attack, Bank4.583 vs Labs3.917 entries/96 ticks; source speed/clip differences intentional. Original blocked Walk/Retreat counter increments restored in new code. | Windows counter tests and downstream comparisons pending; exact user encounter and source live parity unknown. |
 | UF-022 | USER-OBSERVED (limited) | User completed mission, generally alright; remaining complaints explicit. | Exact tested PE and exact route unknown; no global closure. |
 
 ## Priorities and protected repairs
 - UF-021: prioritize actual playability; current scoped lift repair verified, follow-up shaft clearance implementation pending. Latest single EXE delivered. No claim of full unassisted playthrough.
 - P0 PT-07: lower approach boarding auto-verified, central shaft qualifier implemented-unverified. Human upper exit/route remains open. PT05/06 prior repairs protected; PT04 reopened.
-- Next runnable task: recover PT09 matched-seed diagnostic Windows run; verify191 total,1 targeted,72 summaries, existing gates; choose demonstrated discrepancy rather than tuning source-authentic speed/damage.
+- Next runnable task: recover PT09 blocked-counter Windows run; expect192 full,72 aggression summaries,16 counter rows; compare all prior traces, diagnose first failure and keep original stats.
 - PT-03 excessive damage and PT01/02 shape/timing remain open. Prior 2A HUD and physical audio remain tracked. No merge/release/Level3A or force-push without authorization.
 
 ## Batch journal (append every bounded batch, even no changes)
@@ -67,5 +67,7 @@ OPEN = unresolved; PARTIAL = concrete progress, symptom not fully addressed; IMP
 | 2026-12-09 22:31 / PT04+PT08 meter candidate | PT04 recurrence, PT08, PT09, UF022 | PT04 reopened then implemented-unverified; PT08 candidate; PT09 open; mission completion limited human evidence | 363fc428259c5095068911cf9e7d7a84d98da63a/[run48342810383](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/48342810383) SUCCESS job status; new HEAD pending Windows | New meter visual/runtime and indoor aggression investigation; no blanket route acceptance |
 
 | 2026-12-09 / PT04+PT08 closeout and PT09 diagnostic | No new feedback; bare continue | PT04/PT08 scoped auto-verified, PT07 complete ride scoped verified, PT09 diagnostic implemented-unverified | 0b426b5e4962ab34e1c83a61a46922361ac840db/[run48357049456](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/48357049456) SUCCESS 190/190; new HEAD pending Windows | Meter live visual/human acceptance and aggression source/runtime diagnosis open |
+
+| 2026-12-09 / PT09 diagnostic closeout + blocked counter | No new feedback; bare continue | 72 matched cases scoped auto-verified; source movement counter fix implemented-unverified | c9d21d96724847ea17e367b08dd27a7b8b13c8fd/[run48362871805](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/48362871805) SUCCESS 191/191; new HEAD pending Windows | Actual user's indoor encounter, live parity and downstream counter effects open |
 
 Each batch refresh snapshot/build boundary; update affected rows only on evidence; append journal with intake IDs or none, old→new or reviewed/no change, exact code/run/test evidence or N/A. Maintain unique matching IDs across both files, no orphaned rows. Preserve earlier closure evidence when reopened; append new report event. Check handoff/tasks agree, verify remote commit; interrupted work recovers live state and reconciles first. Mandatory for verification-only and docs-only batches too.

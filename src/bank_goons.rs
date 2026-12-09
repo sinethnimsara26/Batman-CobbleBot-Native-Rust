@@ -866,9 +866,12 @@ impl BankGoon {
                     return;
                 }
                 let dx = self.speed * (self.dir as f32);
+                // AVM1 117063 jumps to 117099, the attackCount increment,
+                // when the movement probe fails. Count the dispatched Walk
+                // callback even if the native terrain guard prevents movement.
+                self.attack_count += 1.0;
                 if self.can_advance_dir(collision, self.dir) {
                     self.x += dx;
-                    self.attack_count += 1.0;
                     let clip = self.family.child_clip(GoonState::Walk);
                     self.frame = (self.frame + 1) % clip.frame_count().max(1);
                 } else {
@@ -884,9 +887,11 @@ impl BankGoon {
                     return;
                 }
                 let dx = self.speed * (self.dir as f32);
+                // AVM1 117251 skips only the position write, not the
+                // increment at 117287. Preserve native blocked-state safety.
+                self.attack_count += 1.0;
                 if self.can_advance_dir(collision, -self.dir) {
                     self.x -= dx;
-                    self.attack_count += 1.0;
                     let clip = self.family.child_clip(GoonState::Retreat);
                     self.frame = (self.frame + 1) % clip.frame_count().max(1);
 
@@ -2368,5 +2373,65 @@ mod pt03_stand_reference {
             }
             println!("PT03_STAND_GUARD {label} x={edge_x} state={:?} count={} dir={} timer={}", g.state, g.attack_count, g.dir, g.blocked_ticks);
         }
+    }
+}
+
+// PT09: source-backed counter increment at a blocked movement dispatch.
+// Real authored masks, with a successful opposite-direction control.
+// The native blocked Stand transition remains intentional safety policy.
+#[cfg(test)]
+mod pt09_blocked_counter_tests {
+    use super::*;
+
+    #[test]
+    fn pt09_blocked_movement_counter_matches_source() {
+        let mut cases = 0;
+        for stage in [StageId::Level1B, StageId::Level2A] {
+            let ground = CollisionMask::for_stage(stage);
+            let squad = if stage == StageId::Level1B {
+                BankGoonSquad::new()
+            } else {
+                BankGoonSquad::new_labs2a()
+            };
+            for blocked_dir in [-1_i8, 1_i8] {
+                let obstacle = squad.goons.iter().find_map(|authored| {
+                    (-1500..=1500).step_by(5).find_map(|dx| {
+                        let mut g = authored.clone();
+                        g.x += dx as f32;
+                        (check_goon_edge_for_stage(stage, &ground, g.x, g.y, 0.0)
+                            && g.can_advance_dir(&ground, -blocked_dir)
+                            && !g.can_advance_dir(&ground, blocked_dir)).then_some(g)
+                    })
+                }).expect("PT09 requires real wall/edge with a clear opposite step");
+                for state in [GoonState::Walk, GoonState::Retreat] {
+                    for blocked in [true, false] {
+                        let mut g = obstacle.clone();
+                        let move_dir = if blocked { blocked_dir } else { -blocked_dir };
+                        let face = if state == GoonState::Walk { move_dir } else { -move_dir };
+                        g.set_state(state);
+                        g.dir = face;
+                        g.attack_count = 4.0;
+                        let x0 = g.x;
+                        let player_x = x0 + f32::from(face) * 149.0;
+                        let player_y = g.y - 83.0;
+                        let mut rng = GoonRng::new(0x1337_BCB1_0000);
+                        assert_eq!(g.can_advance_dir(&ground, move_dir), !blocked);
+                        g.tick_noncombat(player_x, player_y, &ground, &mut rng);
+                        assert_eq!(g.attack_count, 5.0, "every dispatched movement callback counts once");
+                        if blocked {
+                            assert_eq!(g.x, x0, "do not walk through obstacles");
+                            assert_eq!(g.state, GoonState::Stand, "retain native blocked-state safety");
+                        } else {
+                            assert!((g.x - x0 - f32::from(move_dir) * g.speed).abs() < 0.002);
+                            assert_eq!(g.state, state);
+                        }
+                        println!("PT09_BLOCKED_COUNTER stage={stage:?} state={state:?} move_dir={move_dir} blocked={blocked} name={} x={x0:.2} y={:.2} count={} result={:?} dx={:.2}",
+                            g.name, g.y, g.attack_count, g.state, g.x - x0);
+                        cases += 1;
+                    }
+                }
+            }
+        }
+        assert_eq!(cases, 16);
     }
 }

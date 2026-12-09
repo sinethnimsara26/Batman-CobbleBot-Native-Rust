@@ -1911,6 +1911,9 @@ jobs:
       - name: Record PT09 matched-seed goon aggression diagnostics
         run: cargo test --release --locked --target x86_64-pc-windows-msvc pt09_goon_aggression_comparison -- --nocapture
 
+      - name: Verify PT09 blocked movement counter source boundary
+        run: cargo test --release --locked --target x86_64-pc-windows-msvc pt09_blocked_movement_counter_matches_source -- --nocapture
+
       - name: Build Level 1A fidelity slice
         run: cargo build --release --locked --target x86_64-pc-windows-msvc
 
