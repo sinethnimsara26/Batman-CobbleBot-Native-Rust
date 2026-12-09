@@ -1,5 +1,9 @@
 # AI engineering worklog — chronological, evidence-linked
 
+## 2026-12-09 — PT03 qualified Stand pursuit integration
+
+- Recovered PR64 HEAD 66981613759787ff639bd54fc6ca10fb7d7be32e, base #63 a89d262, last green 03a0c83/run47803543370/185. Read live Stand implementation, independent source oracle and existing 25-tick approach, near attack RNG and obstacle/overhead tests. Implemented source close-movement decisions for safe same-plane immediate pursuit >120, source third threshold draw on remaining qualified paths, retain native faster pursuit and safe forward fallback if retreat unsafe. Existing first attack pair unchanged. Added assertions to prior comparison plus one targeted obstacle/timer test, no workflow change. No local Windows/Rust test; normal push CI pending. RE091/AUD085. Five records updated with source; AGENTS/protocols unchanged; next recover exact run, expected186/3. P0 user lift trace still absent.
+
 ## 2026-12-09 — PT03 Stand oracle Windows closeout
 
 - Recovered PR64 HEAD aef0926f41f1bc3ee315a1b0f3dc7a875023ef1d, base #63 a89d262a564f8c7f8cf4a565a017b66d4b50c6d0, tested 03a0c8325c251c612be32e1e9f1b58a004920081, [run47803543370](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/47803543370)/job146575472233 SUCCESS. Cargo185/185, targeted Stand2/2 and all other targeted checks passed. Eighteen oracle fixtures, 896 comparisons across28 summaries; decision256/896, RNG32/896; existing diagnostics unchanged after log timestamp/BOM normalization. Native safety gates intact. Legacy15/HQ20, campaign reset and performance pass. Verified actual EXE, GUI and campaign ZIP digests and reports; sampled six screenshots. P0 human lift and hosted audio remain blocked; no production code or duplicate CI. RE090/AUD084. AGENTS and protocols reviewed unchanged. Five record paths updated docs-only [skip ci]. Next bounded PT03-STAND-INTEGRATION preserving native guards; PT02 queued.

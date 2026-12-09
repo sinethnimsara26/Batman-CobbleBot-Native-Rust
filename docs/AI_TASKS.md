@@ -1,5 +1,9 @@
 # Persistent development tasks — Batman Rust port
 
+## 2026-12-09 — PT03-STAND-INTEGRATION (IMPLEMENTED-UNVERIFIED)
+
+- Qualified source Stand movement choice, counter/reversal and RNG draws only in safe native same-plane immediate pursuit range>120; retain existing close-contact, early pursuit, overhead, forward obstacle, timer and terrain guards. New obstacle fixture and strengthened prior comparison. RE091/AUD085. Expect186 full/3 targeted; recover exact normal push run and compare all prior diagnostics/campaign gates before declaring verified. Last green 03a0c83/run47803543370/185. P0 human lift trace BLOCKED, PT03 damage still OPEN, PT02 projectile tests queued, no merge/release.
+
 ## 2026-12-09 — PT03 Stand oracle AUTOMATED-VERIFIED; native decision integration next
 
 - PT03-STAND-REMAINDER reference/test scope AUTOMATED-VERIFIED at 03a0c8325c251c612be32e1e9f1b58a004920081, [Windows run47803543370](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/47803543370), 185/185 full, Stand2/2,18 oracle/28 comparison rows, prior diagnostic and campaign/legacy/HQ/GUI gates pass. RE090/AUD084. Source/native decision matches256/896; RNG32/896; deliberately protected floor/timer cases must not be counted as unqualified defects. All cadence summaries unchanged; actual damage parity OPEN.

@@ -820,6 +820,35 @@ impl BankGoon {
                     };
                     if want_walk {
                         if self.can_advance_dir(collision, desired_dir) {
+                            // Qualify the remaining original Stand branch only
+                            // where native pursuit was already mandatory (>120),
+                            // on the combat plane and with a clear forward step.
+                            // Keep the tested close-contact and overhead policies.
+                            if same_plane && range > 120.0 {
+                                if range < 150.0 && self.attack_count < 8.0 {
+                                    // AVM1 116615..116851: fresh pair, optional
+                                    // negative truncated counter, conditional reversal.
+                                    let roll = f64::from(rng.next_f32()) - f64::from(rng.next_f32());
+                                    if roll > 0.0 {
+                                        let count = (-f64::from(rng.next_f32()) * 10.0).trunc() as f32;
+                                        let retreat_facing = if roll > 0.5 { -desired_dir } else { desired_dir };
+                                        if self.can_advance_dir(collision, -retreat_facing) {
+                                            self.dir = retreat_facing;
+                                            self.attack_count = count;
+                                            self.set_state(GoonState::Retreat);
+                                            return;
+                                        }
+                                        // Unsafe retreat: keep the already-qualified
+                                        // native forward Walk and incremented counter.
+                                    }
+                                } else {
+                                    // AVM1 116857..116944 consumes this threshold
+                                    // draw even at range>300. Native early pursuit
+                                    // remains mandatory here (25-tick approach gate),
+                                    // including when the source would wait in Stand.
+                                    let _threshold_draw = rng.next_f32();
+                                }
+                            }
                             self.dir = desired_dir;
                             self.set_state(GoonState::Walk);
                         } else {
@@ -2128,8 +2157,8 @@ mod tests {
 
 
 // Isolated reference for the *dispatched Stand body*, not the whole goonAI
-// callback. Keep this test-only until movement safety and route effects are
-// measured. AVM1 Math.random/Number arithmetic is modeled as f64; the native
+// callback. Keep this independent and test-only to measure the qualified
+// native integration. AVM1 Math.random/Number arithmetic is modeled as f64; the native
 // RNG is used only as a reproducible stream in the comparison test.
 #[cfg(test)]
 mod pt03_stand_reference {
@@ -2245,9 +2274,11 @@ mod pt03_stand_reference {
                         let mut oracle_rng = GoonRng::new(seed);
                         let source = source_stand(f64::from((x - player_x).abs()), f64::from(before),
                             || f64::from(oracle_rng.next_f32()));
-                        if goon.can_advance_dir(&ground, dir) { walk_safe += 1; }
+                        let can_walk = goon.can_advance_dir(&ground, dir);
+                        if can_walk { walk_safe += 1; }
                         let retreat_dir = if source.reverse { dir } else { -dir };
-                        if goon.can_advance_dir(&ground, retreat_dir) { retreat_safe += 1; }
+                        let can_retreat = goon.can_advance_dir(&ground, retreat_dir);
+                        if can_retreat { retreat_safe += 1; }
                         let mut native_rng = GoonRng::new(seed);
                         goon.tick_noncombat(player_x, player_y, &ground, &mut native_rng);
                         assert_eq!(goon.x, x, "dispatched Stand should not translate in this native fixture");
@@ -2255,6 +2286,21 @@ mod pt03_stand_reference {
                             assert_eq!(goon.state, GoonState::Stand, "native safety qualification: {name}");
                         }
                         let expected_dir = if source.reverse { -dir } else { dir };
+                        if !cross_floor && blocked == 0 && (x - player_x).abs() > 120.0 && can_walk {
+                            assert_eq!(native_rng, oracle_rng, "qualified source movement draws: {name}");
+                            if source.state == GoonState::Retreat && can_retreat {
+                                assert_eq!(goon.state, GoonState::Retreat, "{name}");
+                                assert_eq!(f64::from(goon.attack_count), source.count, "{name}");
+                                assert_eq!(goon.dir, expected_dir, "{name}");
+                            } else {
+                                // Native early pursuit and unsafe-retreat fallback
+                                // deliberately override the source Stand/Retreat choice.
+                                assert_eq!(goon.state, GoonState::Walk, "{name}");
+                                assert_eq!(goon.attack_count, before + 1.0, "{name}");
+                                assert_eq!(goon.dir, dir, "{name}");
+                            }
+                            assert_eq!(goon.frame, 0);
+                        }
                         if goon.state == source.state && f64::from(goon.attack_count) == source.count
                             && goon.dir == expected_dir { same_decision += 1; }
                         if native_rng.state == oracle_rng.state { same_rng += 1; }
@@ -2262,6 +2308,65 @@ mod pt03_stand_reference {
                     println!("PT03_STAND_COMPARE stage={stage:?} dir={dir} case={name} n=32 decision_matches={same_decision} rng_matches={same_rng} walk_safe={walk_safe} retreat_safe={retreat_safe}");
                 }
             }
+        }
+    }
+
+
+    #[test]
+    fn pt03_stand_source_pursuit_guards() {
+        let ground = CollisionMask::level1b();
+        // Locate a real right edge/wall with a safe left step on the
+        // authored Bank mask, rather than mocking a successful probe.
+        let edge_x = (-6500..=2000).step_by(5).map(|x| x as f32).find(|&x| {
+            let mut g = BankGoon::from_spawn(BANK_GOON_SPAWNS[0]);
+            g.x = x;
+            check_goon_edge_for_stage(g.stage_id, &ground, g.x, g.y, 0.0)
+                && g.can_advance_dir(&ground, -1)
+                && !g.can_advance_dir(&ground, 1)
+        }).expect("Bank right obstacle with safe left step");
+        // A positive movement roll without reversal requests a rightward
+        // retreat when facing Batman to the left.
+        let seed = (1..=256_u64).find(|&seed| {
+            let mut rng = GoonRng::new(seed);
+            let source = source_stand(149.0, 6.0, || f64::from(rng.next_f32()));
+            source.state == GoonState::Retreat && !source.reverse
+        }).expect("seed with source non-reversing retreat");
+        for (label, dir, blocked) in [
+            ("forward_obstacle", 1_i8, 0_u8),
+            ("retreat_obstacle", -1_i8, 0_u8),
+            ("blocked_timer", -1_i8, 20_u8),
+        ] {
+            let mut g = BankGoon::from_spawn(BANK_GOON_SPAWNS[0]);
+            g.x = edge_x;
+            g.set_state(GoonState::Stand);
+            g.dir = dir;
+            g.attack_count = 6.0;
+            g.blocked_ticks = blocked;
+            let mut rng = GoonRng::new(seed);
+            let mut expected_rng = rng;
+            if label == "retreat_obstacle" {
+                let source = source_stand(149.0, 6.0, || f64::from(expected_rng.next_f32()));
+                assert_eq!(source.state, GoonState::Retreat);
+                assert!(!source.reverse);
+            } else {
+                let _ = expected_rng.next_f32();
+                let _ = expected_rng.next_f32();
+            }
+            let px = g.x + 149.0 * f32::from(dir);
+            let py = g.y - 83.0;
+            g.tick_noncombat(px, py, &ground, &mut rng);
+            assert_eq!(g.x, edge_x);
+            assert_eq!(g.dir, dir);
+            assert_eq!(g.attack_count, 7.0);
+            assert_eq!(rng, expected_rng);
+            if label == "retreat_obstacle" {
+                assert_eq!(g.state, GoonState::Walk);
+                assert_eq!(g.blocked_ticks, 0);
+            } else {
+                assert_eq!(g.state, GoonState::Stand);
+                assert_eq!(g.blocked_ticks, if blocked == 0 { 20 } else { 19 });
+            }
+            println!("PT03_STAND_GUARD {label} x={edge_x} state={:?} count={} dir={} timer={}", g.state, g.attack_count, g.dir, g.blocked_ticks);
         }
     }
 }
