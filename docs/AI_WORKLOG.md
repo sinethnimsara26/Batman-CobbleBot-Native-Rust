@@ -1,5 +1,10 @@
 # AI engineering worklog — chronological, evidence-linked
 
+## 2026-12-09 — PT03 closeout and authorized PT02 projectile diagnostics
+
+- Recovered fc2ff522099eb6d85b70f42b1f06c7e88abeb2e3, PR64 base63. [run48316561334](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/48316561334) tested b05c2cb2658af2206f1f600ef74d6611077a25af,106/106 steps,186/186 Rust, Stand3/3, all old diagnostic rows unchanged. Verified actual GUI/campaign/EXE ZIP digests and PE hash, six current screenshots, campaign reset and552px scripted lift. Decision324/896, RNG544/896; no new damage regression. RE092/AUD086.
+- User authorized next on success. Downloaded and inspected actual PT02 helper16291449576 and PT03 source16290169709, confirmed strict>500 callback, no proof original shot consumed. Added test-only Game::update_shots boundary and Game::tick staged competition fixtures (12/6 rows), targeted workflow step; no production edits, local Rust unavailable. RE093/AUD087; next recover ordinary push run expected188/2, compare all prior gates. AGENTS/protocols reviewed unchanged. P0 user trace/audio blocked, no merge/release.
+
 ## 2026-12-09 — PT03 qualified Stand pursuit CI started
 
 - Verified [code+records commit b05c2cb2658af2206f1f600ef74d6611077a25af](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/commit/b05c2cb2658af2206f1f600ef74d6611077a25af) as draft PR #64 HEAD, parent66981613759787ff639bd54fc6ca10fb7d7be32e, six intended files. [Windows run48316561334](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/48316561334) job148347432782 IN_PROGRESS; setup, checkout and Python dependency installation successful, canonical SWF fetch running when observed. Recover this exact run (186 full/3 targeted tests,18 oracle/28 comparison/3 guard rows expected). No new Cargo or gameplay verdict yet; last verified runtime03a0c83/run47803543370. Do not duplicate dispatch or stack additional runtime edits before closeout. Docs-only [skip ci]. P0 human lift trace and physical audio remain blocked.

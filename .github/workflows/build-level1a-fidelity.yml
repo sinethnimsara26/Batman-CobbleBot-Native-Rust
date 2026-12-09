@@ -1905,6 +1905,9 @@ jobs:
       - name: Record PT03 Stand source decision and native comparison diagnostics
         run: cargo test --release --locked --target x86_64-pc-windows-msvc pt03_stand_source_ -- --nocapture
 
+      - name: Record PT02 projectile lifetime and competing consumer diagnostics
+        run: cargo test --release --locked --target x86_64-pc-windows-msvc pt02_projectile_ -- --nocapture
+
       - name: Build Level 1A fidelity slice
         run: cargo build --release --locked --target x86_64-pc-windows-msvc
 

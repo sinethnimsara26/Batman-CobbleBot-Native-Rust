@@ -1,5 +1,13 @@
 # Pure-Rust Implementation and Engineering Audit — Batman: The CobbleBot Caper
 
+## AUD-20261209-087 — PT02 projectile diagnostics static audit
+
+- Test-only additions in src/game.rs and one targeted CI step, no production Rust, assets, dependencies, unsafe/FFI or existing test edits. Fixtures distinguish strict source predicate from observed native retention and synthetic AI-attached eagle vs authored inert eagle. Stage competition uses actual Game::tick and separate survivor to check removal deduplication. Expected188 full/2 targeted; local Rust/Windows execution unavailable, engineering UNVERIFIED pending CI. Existing production purity unchanged; source parity not claimed. RE093. AGENTS/protocols reviewed unchanged.
+
+## AUD-20261209-086 — PT03 qualified pursuit Windows verification
+
+- Prior AUD085 scoped implementation AUTOMATED-VERIFIED at b05c2cb2658af2206f1f600ef74d6611077a25af/[run48316561334](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/48316561334) 186/186 Cargo, Stand3/3, all106 steps, prior diagnostics identical, legacy15/HQ20, child_exit0, render22.0302ms/scenery26.1328ms/campaign30.4787ms. Actual EXE/GUI/campaign ZIPs verified, six screenshots inspected, no local execution. Pure-Rust runtime unchanged; engineering scoped PASS, fidelity PARTIAL (native safety/early pursuit overrides), no new damage regression; unresolved original scheduler and human lift/audio. RE092. No implementation changes in closeout itself.
+
 ## AUD-20261209-085 — PT03 qualified Stand pursuit static engineering audit
 
 - Actual production changes only in src/bank_goons.rs Stand existing forward Walk branch; no assets, unsafe, FFI, dependencies or runtime language changes. Existing test oracle independent; added assertions to seeded comparison and new obstacle/timer fixture (no removed assertions). f64 difference and finite truncated counter conversion safe for native RNG [0,1); no allocation introduced in production. Both movement direction probes qualified, blocked forward does not consume new draws, unsafe retreat falls back to existing safe Walk. Preserves first attack roll, early pursuit, plane/timer and subsequent movement checks. Source threshold draw consumed but threshold decision overridden by native pursuit; fidelity PARTIAL, runtime/engineering UNVERIFIED until full Windows compile/test. Prior green 185 tests; expected186/targeted3. No local Windows/Rust execution; no damage or human acceptance claim. RE091. AGENTS/protocols unchanged.

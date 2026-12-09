@@ -5232,3 +5232,128 @@ mod level2b_real_boarding_report_regression_tests {
         }
     }
 }
+
+#[cfg(test)]
+mod pt02_projectile_diagnostics {
+    use super::*;
+    use crate::bank_biker::BikerState;
+    use crate::bank_goons::GoonState;
+    use crate::labs_bird::BirdState;
+
+    #[test]
+    fn pt02_projectile_exact_lifetime_boundary() {
+        // Recovered shootWeapon callback stops ONLY when abs(dx)>500.
+        // Native currently removes at equality. Record both predicates
+        // without changing the production lifecycle or claiming clip equivalence.
+        for stage in [StageId::Level1B, StageId::Level2A] {
+            let mut game = Game::new();
+            game.start_stage(stage);
+            game.player.x = -game.level_origin_x();
+            assert_eq!(game.player.x + game.level_origin_x(), 0.0);
+            for dir in [-1_i32, 1_i32] {
+                for distance in [499.0_f32, 500.0, 501.0] {
+                    let sign = dir as f32;
+                    let initial = (distance - 50.0) * sign;
+                    game.shots.clear();
+                    game.shots.push(Shot::new(initial, 0.0, dir));
+                    game.update_shots();
+                    let native_retained = !game.shots.is_empty();
+                    let source_callback_active = distance <= 500.0;
+                    assert_eq!(native_retained, distance < 500.0);
+                    if native_retained {
+                        assert_eq!(game.shots[0].prev_x, initial);
+                        assert_eq!(game.shots[0].x, distance * sign);
+                    }
+                    assert_eq!(native_retained != source_callback_active, distance == 500.0);
+                    println!("PT02_PROJECTILE_BOUNDARY stage={stage:?} dir={dir} distance={distance} native_retained={native_retained} source_callback_active={source_callback_active}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn pt02_projectile_competing_consumers() {
+        // Deliberately staged overlapping consumers. The normally inert
+        // eagle1 control is authored; attached and duplicated birds are
+        // synthetic diagnostic cases, not original gameplay encounters.
+        for (stage, label, goon_enabled, biker_enabled, attached_birds) in [
+            (StageId::Level1B, "goon_only", true, false, 0_usize),
+            (StageId::Level1B, "biker_only", false, true, 0),
+            (StageId::Level1B, "goon_biker", true, true, 0),
+            (StageId::Level2A, "goon_inert_eagle", true, false, 0),
+            (StageId::Level2A, "goon_attached_eagle", true, false, 1),
+            (StageId::Level2A, "goon_two_attached_eagles", true, false, 2),
+        ] {
+            let ground = CollisionMask::for_stage(stage);
+            let mut game = Game::new();
+            game.start_stage(stage);
+            game.screen = AppScreen::Playing;
+            game.pickups.fill(true);
+            game.labs_health_collected = true;
+            let (gx, gy, hp) = {
+                let squad = game.bank_goons.as_mut().unwrap();
+                for goon in &mut squad.goons {
+                    goon.active = false;
+                }
+                let goon = &mut squad.goons[0];
+                goon.active = goon_enabled;
+                goon.set_state(GoonState::Stand);
+                (goon.x, goon.y, goon.health)
+            };
+            let by = gy - 30.0;
+            game.player.x = gx - 200.0 - game.level_origin_x();
+            game.player.y = gy - 75.0 - game.level_origin_y();
+            game.player.state = PlayerState::Stand;
+            game.player.dir = 1;
+            game.player.dx = 0.0;
+            game.player.dy = 0.0;
+            game.player.jumping = false;
+            game.player.on_ground = true;
+            if let Some(biker) = &mut game.bank_biker {
+                biker.active = biker_enabled;
+                biker.x = gx - biker.speed * biker.dir;
+                biker.y = gy;
+                biker.set_state(BikerState::Drive);
+            }
+            if stage == StageId::Level2A {
+                let eagle = &mut game.labs_eagles[0];
+                assert!(!eagle.ai_attached);
+                eagle.x = gx;
+                eagle.y = by;
+                if attached_birds > 0 {
+                    eagle.ai_attached = true;
+                    // Attack frame zero avoids flight displacement while
+                    // keeping this synthetic bird eligible for projectile hits.
+                    eagle.set_state(BirdState::Attack);
+                }
+                if attached_birds == 2 {
+                    let clone = game.labs_eagles[0].clone();
+                    game.labs_eagles.push(clone);
+                }
+            }
+            let score_before = game.score;
+            let health_before = game.health;
+            game.shots.clear();
+            // Index 0 is a shared candidate; index 1 is a separate survivor.
+            game.shots.push(Shot::new(gx, by, 1));
+            game.shots.push(Shot::new(gx - 300.0, by, 1));
+            let mut input = InputState::default();
+            game.tick(&mut input, &ground);
+
+            let goon_damage = hp - game.bank_goons.as_ref().unwrap().goons[0].health;
+            let biker_defeated = game.bank_biker.as_ref().map_or(false, |b| b.state == BikerState::Fall);
+            let bird_damage: i32 = game.labs_eagles.iter().map(|b| 30 - b.health).sum();
+            let score_delta = game.score - score_before;
+            assert_eq!(goon_damage, if goon_enabled { 5 } else { 0 }, "{label}");
+            assert_eq!(biker_defeated, biker_enabled, "{label}");
+            assert_eq!(bird_damage, attached_birds as i32 * 10, "{label}");
+            assert_eq!(score_delta, if biker_enabled { 100 } else { 0 }, "{label}");
+            assert_eq!(game.health, health_before, "{label}");
+            assert_eq!(game.shots.len(), 1, "shared index dedup: {label}");
+            assert_eq!(game.shots[0].prev_x, gx - 300.0, "{label}");
+            assert_eq!(game.shots[0].x, gx - 300.0 + 50.0, "{label}");
+            println!("PT02_PROJECTILE_COMPETITION stage={stage:?} case={label} goon_damage={goon_damage} biker_defeated={biker_defeated} bird_damage={bird_damage} score_delta={score_delta} remaining_shots={}", game.shots.len());
+        }
+    }
+}
+
