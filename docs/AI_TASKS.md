@@ -1,5 +1,9 @@
 # Persistent development tasks — Batman Rust port
 
+## 2026-12-09 — PT02 strict500 Windows CI started
+
+- Verified [code+records commit a349edd7fb228fce1599167ac6b7f90e469a7bd0](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/commit/a349edd7fb228fce1599167ac6b7f90e469a7bd0) on draft PR64, parent0f3a5ccc7b918f2aff8789ab9aa7a8d22b6b6bfd; eight intended paths only. [Windows run48328335643](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/48328335643) job148389511086 IN_PROGRESS at observation; setup/checkout/Python dependency successful, canonical source fetch in progress, Cargo and runtime gates pending. Last verified b35e58924e014a6cfc3ee221a1d34ff11f5bd707/run48321531971/188. Recover this exact ordinary push run, expected188 full/2 targeted; four equality rows corrected, six competition rows and all previous gates unchanged expected. No duplicate dispatch, no additional runtime changes before closeout. [skip ci] docs-only checkpoint.
+
 ## 2026-12-09 — PT02 strict500 source boundary (IMPLEMENTED-UNVERIFIED)
 
 - Prior diagnostic AUTOMATED-VERIFIED b35e58924e014a6cfc3ee221a1d34ff11f5bd707/[run48321531971](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/48321531971): 188/188, targeted2/2, 12 boundary/6 competition, all prior rows and gates unchanged (Stand multiset). Exact 500 mismatch in four cases; competing consumers confirmed but source policy unresolved. RE094/AUD088.

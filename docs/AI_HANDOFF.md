@@ -1,5 +1,9 @@
 # AI handoff — current recovery checkpoint
 
+## 2026-12-09 — PT02 strict500 Windows CI started
+
+- Verified [code+records commit a349edd7fb228fce1599167ac6b7f90e469a7bd0](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/commit/a349edd7fb228fce1599167ac6b7f90e469a7bd0) on draft PR64, parent0f3a5ccc7b918f2aff8789ab9aa7a8d22b6b6bfd; eight intended paths only. [Windows run48328335643](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/48328335643) job148389511086 IN_PROGRESS at observation; setup/checkout/Python dependency successful, canonical source fetch in progress, Cargo and runtime gates pending. Last verified b35e58924e014a6cfc3ee221a1d34ff11f5bd707/run48321531971/188. Recover this exact ordinary push run, expected188 full/2 targeted; four equality rows corrected, six competition rows and all previous gates unchanged expected. No duplicate dispatch, no additional runtime changes before closeout. [skip ci] docs-only checkpoint.
+
 ## 2026-12-09 — PT02 strict projectile lifetime boundary (IMPLEMENTED-UNVERIFIED)
 
 - Recovered draft PR #64, branch `revive/level2-b32-e2e-qa-closeout-2026-11-14`, stacked on #63 a89d262a564f8c7f8cf4a565a017b66d4b50c6d0; pre-batch HEAD 0f3a5ccc7b918f2aff8789ab9aa7a8d22b6b6bfd, compare tested SHA to HEAD two docs-only commits (seven paths). User repeated UF-019 conditional authorization; previous run verified.
