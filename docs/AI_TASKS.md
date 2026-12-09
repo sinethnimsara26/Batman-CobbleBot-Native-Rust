@@ -1,5 +1,9 @@
 # Persistent development tasks — Batman Rust port
 
+## 2026-12-09 — PT02 projectile diagnostics Windows run started
+
+- Verified [code+records commit b35e58924e014a6cfc3ee221a1d34ff11f5bd707](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/commit/b35e58924e014a6cfc3ee221a1d34ff11f5bd707) on draft PR #64, parentfc2ff522099eb6d85b70f42b1f06c7e88abeb2e3, seven intended files with additions only. [Windows run48321531971](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/48321531971) job148365076716 in_progress; 2 listed steps successful, active Install Python asset dependency. No new test verdict. Recover this exact run, expected188 full/2 new targeted,12 boundary/6 competition rows. Last verified runtime b05c2cb/run48316561334/186. No duplicate dispatch or runtime edits before closeout. Docs-only [skip ci]; P0 human lift trace and physical audio still blocked.
+
 ## 2026-12-09 — PT02 projectile boundary/competition (IMPLEMENTED-UNVERIFIED)
 
 - RE093/AUD087: two native diagnostic tests, exact500 boundary and actual staged Game::tick multi-consumer cases. No production changes. Expected188 total/2 targeted,12 boundary/6 competition rows. Recover normal push CI, compare previous gates, fix first failure. Then consider strict500 correction separately, no speculative global shot consumption or newest-only rewrite.
