@@ -1958,8 +1958,25 @@ impl Game{
 
             // Exact AVM1 _global.elevatorLogic (root frame 15): mount, lockstep carry,
             // jump-off (-36 + dy/3), and limit reach with `delete this.onEnterFrame`.
+            // PT07: the original Level2B collision mask has walkable floors
+            // immediately above the boarding sensor (roughly 7–12 game px
+            // after native floor resolution at the three lower approaches).
+            // A grounded Batman walking onto that floor can never touch the
+            // native 75px proxy, even though the visual lift is right below him.
+            // Bridge only this measured feet-to-sensor gap for a fresh rising
+            // motor; retain exact overlap for all airborne/descending/moving
+            // cases and never rearm a completed one-way lift.
+            let grounded_entry = self.stage==StageId::Level2B
+                && !self.on_platform && self.player.on_ground && !self.player.jumping
+                && !state.moving && state.dy==0.0 && state.y==elev.y && state.y>limit
+                && {
+                    let (bx0,by0,bx1,_)=elev.hitbox_bounds_at(state.y);
+                    let gap=by0-(player_y+PLAYER_H);
+                    player_x+PLAYER_W*0.5>=bx0 && player_x-PLAYER_W*0.5<=bx1
+                        && gap>0.0 && gap<=16.0
+                };
             if !self.on_platform{
-                if hits && self.player.dy>=0.0{
+                if (hits || grounded_entry) && self.player.dy>=0.0{
                     if (state.y-limit).abs()>f32::EPSILON{
                         state.moving=true;
                     }
@@ -5194,6 +5211,102 @@ mod level2b_real_boarding_report_regression_tests {
             game.labs_elevators[2].y < y_after_mount - 95.0,
             "elevator_03 must physically rise and carry Batman"
         );
+    }
+
+
+    // Start on actual walkable source-mask floors outside the elevator
+    // sensor, then use only ordinary held directional input to board. No
+    // pose injection after the initial nearby route fixture.
+    #[test]
+    fn pt07_lift_trace_walk_from_authored_lower_approaches() {
+        let ground = CollisionMask::for_stage(StageId::Level2B);
+        let desc = StageId::Level2B.descriptor();
+        for (idx, floor, dir) in [(0usize,2648.25_f32,-1_i32),(1,3442.25,-1),(2,7151.25,1)] {
+            let elev = labs2b::ELEVATORS[idx];
+            let mut game = Game::new();
+            game.start_stage(StageId::Level2B);
+            game.screen = AppScreen::Playing;
+            let gx = elev.x - dir as f32 * 350.0;
+            let feet = floor - 1.0;
+            game.player.x = gx - desc.level_origin_game_local.x;
+            game.player.y = feet - PLAYER_H - desc.level_origin_game_local.y;
+            game.player.state = super::PlayerState::Stand;
+            game.player.dy = 0.0;
+            game.player.dx = 0.0;
+            game.player.jumping = false;
+            game.player.on_ground = true;
+            assert!(ground.solid(game.player.x, floor + 0.25 - desc.level_origin_game_local.y));
+            assert!(!ground.solid(game.player.x, feet - desc.level_origin_game_local.y));
+            let (bx0,by0,bx1,_) = elev.hitbox_bounds_at(elev.y);
+            let gap = by0 - feet;
+            assert!(gap > 0.0 && gap <= 16.0, "actual floor/sensor gap {gap}");
+            let inside_x = if dir < 0 { bx1 - 4.0 } else { bx0 + 4.0 };
+            assert!(ground.solid(inside_x - desc.level_origin_game_local.x, floor + 0.25 - desc.level_origin_game_local.y));
+            assert!(!elev.hits_player_at(elev.y, inside_x, feet - PLAYER_H),
+                "old proxy must miss even inside horizontal span");
+            assert!(!elev.hits_player_at(elev.y, gx, feet - PLAYER_H));
+            let key = if dir < 0 { super::VK_LEFT } else { super::VK_RIGHT };
+            let mut input = InputState::default();
+            input.set(key,true);
+            let mut boarded = false;
+            for tick in 0..35 {
+                game.tick(&mut input,&ground);
+                let state = game.labs_elevators[idx];
+                let px = game.player.x + desc.level_origin_game_local.x;
+                let py = game.player.y + desc.level_origin_game_local.y;
+                println!("PT07_WALK_APPROACH idx={idx} tick={tick} x={px:.2} y={py:.2} motor_y={:.2} dy={:.2} moving={} active={} owner={:?} ground={} jumping={}",
+                    state.y,state.dy,state.moving,state.active,game.active_platform_idx(),game.player.on_ground,game.player.jumping);
+                if state.moving {
+                    assert_eq!(game.active_platform_idx(),Some(idx));
+                    boarded = true;
+                    break;
+                }
+            }
+            assert!(boarded, "{} failed to board from actual lower approach",elev.name);
+            input.set(key,false);
+            let mounted_y = game.labs_elevators[idx].y;
+            for tick in 0..12 {
+                game.tick(&mut input,&ground);
+                assert_eq!(game.active_platform_idx(),Some(idx),"{} lost rider tick {tick}",elev.name);
+            }
+            let ascent = mounted_y-game.labs_elevators[idx].y;
+            assert!(ascent >= 120.0,"{} failed to rise: {ascent}",elev.name);
+            println!("PT07_WALK_RESULT idx={idx} gap={gap:.3} ascent={ascent:.2}");
+        }
+    }
+
+    #[test]
+    fn pt07_lift_trace_grounded_entry_guards() {
+        let elev = labs2b::ELEVATORS[1];
+        let (bx0,by0,_,_) = elev.hitbox_bounds_at(elev.y);
+        // These isolate admission logic; the route test above supplies actual
+        // floor/collision and input evidence. Never mount in midair, outside
+        // the horizontal hitbox, at excess gap, or after motor completion.
+        for (case,x,gap,grounded,jumping,completed,expected) in [
+            ("grounded_gap",elev.x,8.0,true,false,false,true),
+            ("airborne",elev.x,8.0,false,false,false,false),
+            ("jumping",elev.x,8.0,true,true,false,false),
+            ("outside_x",bx0-30.0,8.0,true,false,false,false),
+            ("too_high",elev.x,17.0,true,false,false,false),
+            ("completed",elev.x,8.0,true,false,true,false),
+        ] {
+            let mut game = Game::new();
+            game.start_stage(StageId::Level2B);
+            game.screen = AppScreen::Playing;
+            game.player.x=x-game.level_origin_x();
+            game.player.y=by0-gap-PLAYER_H-game.level_origin_y();
+            game.player.dy=0.0;
+            game.player.jumping=jumping;
+            game.player.on_ground=grounded;
+            if completed {
+                game.labs_elevators[1].y=elev.limit_y as f32;
+                game.labs_elevators[1].active=false;
+            }
+            game.update_labs_elevators();
+            assert_eq!(game.labs_elevators[1].moving,expected,"{case}");
+            assert_eq!(game.active_platform_idx(),if expected {Some(1)} else {None},"{case}");
+            println!("PT07_WALK_GUARD case={case} mounted={expected}");
+        }
     }
 
     #[test]

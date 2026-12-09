@@ -55,4 +55,6 @@ All entries below are paraphrases, not verbatim quotes. Sources: current project
 
 | 2026-12-09 20:29 +05:30 | UF-021 | Consecutive bounded batches authorized for this request; prioritize playable Windows build and actual open issues; prior CI still pending. | Current project chat |
 
+| 2026-12-09 | UF-021 | User reiterated actual consecutive repair work, objecting to earlier docs-only stop; no new symptom or acceptance. | Current project chat |
+
 New intake template: event date/time; next unused UF-NNN or existing ID; type; faithful report; stage/build/evidence or unknown; direct vs inherited source; task link; capture date. Keep disposition in FIX_STATUS. No placeholder rows or reused IDs.
