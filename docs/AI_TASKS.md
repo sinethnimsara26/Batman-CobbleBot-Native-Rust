@@ -1,5 +1,9 @@
 # Persistent development tasks — Batman Rust port
 
+## 2026-12-09 — PT03 qualified Stand pursuit CI started
+
+- Verified [code+records commit b05c2cb2658af2206f1f600ef74d6611077a25af](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/commit/b05c2cb2658af2206f1f600ef74d6611077a25af) as draft PR #64 HEAD, parent66981613759787ff639bd54fc6ca10fb7d7be32e, six intended files. [Windows run48316561334](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/48316561334) job148347432782 IN_PROGRESS; setup, checkout and Python dependency installation successful, canonical SWF fetch running when observed. Recover this exact run (186 full/3 targeted tests,18 oracle/28 comparison/3 guard rows expected). No new Cargo or gameplay verdict yet; last verified runtime03a0c83/run47803543370. Do not duplicate dispatch or stack additional runtime edits before closeout. Docs-only [skip ci]. P0 human lift trace and physical audio remain blocked.
+
 ## 2026-12-09 — PT03-STAND-INTEGRATION (IMPLEMENTED-UNVERIFIED)
 
 - Qualified source Stand movement choice, counter/reversal and RNG draws only in safe native same-plane immediate pursuit range>120; retain existing close-contact, early pursuit, overhead, forward obstacle, timer and terrain guards. New obstacle fixture and strengthened prior comparison. RE091/AUD085. Expect186 full/3 targeted; recover exact normal push run and compare all prior diagnostics/campaign gates before declaring verified. Last green 03a0c83/run47803543370/185. P0 human lift trace BLOCKED, PT03 damage still OPEN, PT02 projectile tests queued, no merge/release.

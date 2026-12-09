@@ -1,5 +1,9 @@
 # AI handoff — current recovery checkpoint
 
+## 2026-12-09 — PT03 qualified Stand pursuit CI started
+
+- Verified [code+records commit b05c2cb2658af2206f1f600ef74d6611077a25af](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/commit/b05c2cb2658af2206f1f600ef74d6611077a25af) as draft PR #64 HEAD, parent66981613759787ff639bd54fc6ca10fb7d7be32e, six intended files. [Windows run48316561334](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/48316561334) job148347432782 IN_PROGRESS; setup, checkout and Python dependency installation successful, canonical SWF fetch running when observed. Recover this exact run (186 full/3 targeted tests,18 oracle/28 comparison/3 guard rows expected). No new Cargo or gameplay verdict yet; last verified runtime03a0c83/run47803543370. Do not duplicate dispatch or stack additional runtime edits before closeout. Docs-only [skip ci]. P0 human lift trace and physical audio remain blocked.
+
 ## 2026-12-09 — PT03-STAND-INTEGRATION qualified pursuit (IMPLEMENTED-UNVERIFIED)
 
 - Recovered draft PR #64 branch `revive/level2-b32-e2e-qa-closeout-2026-11-14` at 66981613759787ff639bd54fc6ca10fb7d7be32e, base #63 a89d262a564f8c7f8cf4a565a017b66d4b50c6d0. Last verified runtime 03a0c8325c251c612be32e1e9f1b58a004920081 / [run47803543370](https://github.com/sinethnimsara26/Batman-CobbleBot-Native-Rust/actions/runs/47803543370) SUCCESS 185/185. Compare HEAD has only five record files after tested code; no partial runtime edits.
