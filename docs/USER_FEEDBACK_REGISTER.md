@@ -41,6 +41,7 @@ All entries below are paraphrases, not verbatim quotes. Sources: current project
 | PT-07 | 2026-12-06 (chat start 16:52 +05:30; exact message time unknown) | Bug | Both lifts at opposite approaches to yellow-glow room do not ascend, including alternate hall approach. | Recover Level 2 Fixes chat; two screenshots 08:05/07:37, score3115; tested PE SHA256 e75760bd0dff05f930db48bb25ce02359e024aa8d515d2a55cab6c499cb4b562 per forensic handoff |
 | UF-019 | 2026-12-09 | Conditional authorization | Check result and do next batch only if passed; reiterated while PT02 CI active. | Current project chat |
 | UF-020 | 2026-12-09 | Permanent workflow request | Record all project feedback, requests and remarks with correct chronology; maintain current fixed/open document updated per small batch. | Current user instruction |
+| UF-021 | 2026-12-09 20:29 +05:30 | Workflow/delivery request | Frustrated by slow progress; explicitly authorizes consecutive batches until current issues are fixed and playable standalone EXE built. No acceptance of prior build. | Current project chat |
 
 ## Follow-up events (append only)
 
@@ -51,5 +52,7 @@ All entries below are paraphrases, not verbatim quotes. Sources: current project
 | 2026-12-09 | UF-019 | Repeated conditional check-and-continue during active CI. | Current conversation; no runtime change in those check turns. |
 
 | 2026-12-09 20:13 +05:30 | UF-019 | Reiterated check result and do next bounded batch only if passed. | run48321531971 SUCCESS; previous diagnostics verified before strict500 correction; no new user complaint or acceptance. |
+
+| 2026-12-09 20:29 +05:30 | UF-021 | Consecutive bounded batches authorized for this request; prioritize playable Windows build and actual open issues; prior CI still pending. | Current project chat |
 
 New intake template: event date/time; next unused UF-NNN or existing ID; type; faithful report; stage/build/evidence or unknown; direct vs inherited source; task link; capture date. Keep disposition in FIX_STATUS. No placeholder rows or reused IDs.

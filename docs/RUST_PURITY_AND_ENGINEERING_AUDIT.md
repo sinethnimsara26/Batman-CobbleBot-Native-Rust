@@ -1,5 +1,10 @@
 # Pure-Rust Implementation and Engineering Audit — Batman: The CobbleBot Caper
 
+## AUD-20261209-090 — UF-021 recovery and scripted route QA scope
+
+- No implementation changes — Rust code audit not applicable. Reviewed src/game.rs elevator logic and two regression fixtures, src/headless.rs qa_full_campaign, eight records and live pending strict500 CI. Existing campaign fixture has direct player pose, boss health and exit flag assignments; its passed result is integration evidence, not proof of continuous input-only route. No new runtime test, asset, dependency, FFI, or gate change. PT07 and PT03 remain open; prioritize reproduced playability blockers after pending run. RE-20261209-096.
+
+
 ## AUD-20261209-089 — PT02 strict500 production boundary static review
 
 - Only src/game.rs production retention changes <500 to <=500 after moving shot, preserving previous_x, speed, current player-relative x, native removal, and shared enemy logic; all stages using shared update inherit this boundary. Existing boundary diagnostic is converted into stronger source regression (equality retained and next outward update removes), same test count and output keys; no other test, asset, dependency, workflow or game policy changes. Source callback deletes onEnterFrame and relocates y2000, not native removal; finite boundary only, no full lifecycle parity. No allocation, unsafe, FFI, asset or Cargo change. Finite coordinate threshold comparison preserves NaN rejection in native retention; no claim of exact AVM1 undefined semantics. Boundary assertion intentionally strengthened from reproducing mismatch to requiring source predicate; next outward retirement checked for both retained distances. Existing competition fixture unchanged. Pure-Rust runtime unchanged; scoped engineering and original predicate IMPLEMENTED-UNVERIFIED pending Windows run. No local Rust toolchain. RE095.
